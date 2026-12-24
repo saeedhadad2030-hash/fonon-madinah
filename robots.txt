@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# بعد ما ترفع الموقع على Vercel، شيل علامة # وحط رابط موقعك المجاني بدل YOUR-PROJECT:
-# Sitemap: https://YOUR-PROJECT.vercel.app/sitemap.xml
+Sitemap: https://fonon-madinah.vercel.app/sitemap.xml
