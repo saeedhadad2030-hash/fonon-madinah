@@ -97,6 +97,12 @@ const defaultData = {
       description: "شلالات جدارية ونوافير ديكورية تضيف برودة وصوت ماء هادئ ولمسة فخمة للأحواش والاستراحات.",
       image: "",
     },
+    {
+      id: "tiles",
+      title: "قسم البلاط",
+      description: "تركيب البلاط والبورسلين والسيراميك للأرضيات والجدران والحمامات والأحواش باستخدام الكلبسات وميزان الليزر وصفايات الشاور المخفية بأعلى دقة وتشطيب متقن في المدينة المنورة.",
+      image: "",
+    },
   ],
   features: [],
   reviews: [],
@@ -938,7 +944,7 @@ function renderSite() {
               <h3>${escapeHtml(category.title)}</h3>
               <p>${escapeHtml(category.description)}</p>
               <div class="category-actions">
-                <a class="btn btn-primary" href="${telHref(siteData.phone)}">اتصل</a>
+                <a class="btn btn-primary category-call-btn" href="${telHref(siteData.phone || defaultData.phone)}" aria-label="اتصل بنا على ${escapeHtml(siteData.phone || defaultData.phone)}">اتصل</a>
                 <a class="btn btn-ghost category-work-link" href="#gallery" data-category-id="${escapeHtml(category.id)}">شاهد أعمال</a>
               </div>
             </div>
@@ -1216,7 +1222,12 @@ function renderGallery() {
       stage3d.innerHTML = "";
     }
     if (thumbs) {
-      thumbs.innerHTML = `<div class="media-empty-state reveal"><h3>لا توجد صور في هذا القسم حالياً</h3></div>`;
+      const catTitle = getCategoryTitle(activeGalleryCategory);
+      const waEmpty = whatsappHref(
+        siteData.whatsapp || siteData.phone || defaultData.whatsapp,
+        `السلام عليكم، أود مشاهدة نماذج وأعمال ${catTitle} في المدينة المنورة.`
+      );
+      thumbs.innerHTML = `<div class="media-empty-state is-visible"><h3>لا توجد صور في ${escapeHtml(catTitle)} حالياً</h3><p>سيتم إضافة صور هذا القسم قريباً، ويمكنك طلب نماذج مباشرة عبر الواتساب الآن.</p><a class="btn btn-primary btn-small" href="${waEmpty}" target="_blank" rel="noreferrer">اطلب نماذج عبر الواتساب</a></div>`;
     }
     return;
   }
@@ -2859,12 +2870,29 @@ function bindEvents() {
 
   /* Delegated clicks */
   document.addEventListener("click", async (event) => {
+    const categoryWorkLink = event.target.closest(".category-work-link");
+    if (categoryWorkLink) {
+      event.preventDefault();
+      activeGalleryCategory = categoryWorkLink.dataset.categoryId || "all";
+      renderGallery();
+      const gallerySection = $("#gallery");
+      if (gallerySection && !gallerySection.hidden) {
+        const topbarHeight = $(".topbar")?.offsetHeight || 80;
+        const targetTop = gallerySection.getBoundingClientRect().top + window.pageYOffset - topbarHeight - 16;
+        window.scrollTo({ top: targetTop, behavior: "smooth" });
+      } else {
+        showToast("سيتم إضافة صور هذا القسم قريباً", "info");
+      }
+      $("#mainNav")?.classList.remove("is-open");
+      return;
+    }
+
     const link = event.target.closest('a[href^="#"]');
     if (link) {
       const href = link.getAttribute("href");
       if (href && href !== "#") {
         const target = document.querySelector(href);
-        if (target) {
+        if (target && !target.hidden) {
           event.preventDefault();
           const topbarHeight = $(".topbar")?.offsetHeight || 80;
           const targetTop = target.getBoundingClientRect().top + window.pageYOffset - topbarHeight - 16;
@@ -2884,13 +2912,6 @@ function bindEvents() {
     const filterButton = event.target.closest(".gallery-filter");
     if (filterButton) {
       activeGalleryCategory = filterButton.dataset.categoryId;
-      renderGallery();
-      return;
-    }
-
-    const categoryWorkLink = event.target.closest(".category-work-link");
-    if (categoryWorkLink) {
-      activeGalleryCategory = categoryWorkLink.dataset.categoryId;
       renderGallery();
       return;
     }
@@ -3161,16 +3182,22 @@ function initHero3DEngine() {
 }
 
 function init3DTiltEngine() {
+  // Skip 3D mouse-tilt on touch devices and on category cards so action buttons always respond cleanly
+  if (window.matchMedia?.("(pointer: coarse)").matches) return;
   document.addEventListener("mousemove", (e) => {
-    const card = e.target.closest(".tilt-card, .category-card, .feature-card, .step-card, .review-card");
+    const card = e.target.closest(".tilt-card, .feature-card, .step-card, .review-card");
     if (!card) return;
+    if (e.target.closest("a, button, .category-actions")) {
+      card.style.transform = "";
+      return;
+    }
     const rect = card.getBoundingClientRect();
-    const rotateX = ((e.clientY - rect.top - rect.height / 2) / (rect.height / 2)) * -7;
-    const rotateY = ((e.clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 7;
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+    const rotateX = ((e.clientY - rect.top - rect.height / 2) / (rect.height / 2)) * -5;
+    const rotateY = ((e.clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 5;
+    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.015, 1.015, 1.015)`;
   });
   document.addEventListener("mouseout", (e) => {
-    const card = e.target.closest(".tilt-card, .category-card, .feature-card, .step-card, .review-card");
+    const card = e.target.closest(".tilt-card, .feature-card, .step-card, .review-card");
     if (card && !card.contains(e.relatedTarget)) card.style.transform = "";
   });
 }

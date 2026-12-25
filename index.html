@@ -102,6 +102,7 @@
             { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "توريد وتركيب العشب الصناعي والطبيعي" } },
             { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "تصميم وتركيب البرجولات والمظلات والسواتر والجلسات" } },
             { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "تصميم الشلالات الجدارية والنوافير والممرات الحجرية" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "تركيب البلاط والبورسلين والسيراميك للأرضيات والجدران والحمامات والأحواش" } },
             { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "تركيب شبكات الري الأوتوماتيكية وزراعة النباتات" } }
           ]
         }
@@ -195,7 +196,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
-    <link rel="stylesheet" href="styles.css?v=20261225-7" />
+    <link rel="stylesheet" href="styles.css?v=20261225-8" />
   </head>
   <body>
     <div class="site-shell">
@@ -437,6 +438,7 @@
                   <label class="check-item"><input type="checkbox" value="إضاءة ليلية دافئة" /> إضاءة ليلية دافئة</label>
                   <label class="check-item"><input type="checkbox" value="شبكة ري أوتوماتيكية" /> شبكة ري أوتوماتيكية</label>
                   <label class="check-item"><input type="checkbox" value="أحجار وصخور وممرات" /> أحجار وصخور وممرات</label>
+                  <label class="check-item"><input type="checkbox" value="تركيب بلاط وبورسلين وسيراميك" /> تركيب بلاط وبورسلين وسيراميك</label>
                   <label class="check-item"><input type="checkbox" value="سواتر للخصوصية" /> سواتر للخصوصية</label>
                   <label class="check-item"><input type="checkbox" value="نباتات وأشجار زينة" /> نباتات وأشجار مناسبة لأجواء المدينة</label>
                 </div>
@@ -1155,12 +1157,12 @@
         <div class="video-player-container">
           <iframe id="videoModalIframe" src="" title="معاينة فيديو فنون" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
           <video id="videoModalPlayer" controls playsinline hidden></video>
-          <div class="video-modal-floating-caption">
-            <span class="video-badge-tag">🎬 تنفيذ حي مباشر</span>
-            <h3 id="videoModalTitle">عرض مشروع من الطبيعة</h3>
-            <p>شاهد دقة التركيب وجودة الخامات التي نقدمها في فنون لتنسيق الحدائق.</p>
-            <a class="btn btn-primary btn-small btn-glow" id="videoModalWhatsapp" href="#" target="_blank" rel="noreferrer">💬 طلب معاينة وتصميم مماثل</a>
-          </div>
+        </div>
+        <div class="video-modal-floating-caption">
+          <span class="video-badge-tag">🎬 تنفيذ حي مباشر</span>
+          <h3 id="videoModalTitle">عرض مشروع من الطبيعة</h3>
+          <p>شاهد دقة التركيب وجودة الخامات التي نقدمها في فنون لتنسيق الحدائق.</p>
+          <a class="btn btn-primary btn-small btn-glow" id="videoModalWhatsapp" href="#" target="_blank" rel="noreferrer">💬 طلب معاينة وتصميم مماثل</a>
         </div>
       </div>
     </div>
@@ -1241,6 +1243,6 @@
     <!-- 3D Hero Engine (Three.js — skipped automatically on mobile for faster loading) -->
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-    <script defer src="app.js?v=20261225-5"></script>
+    <script defer src="app.js?v=20261225-6"></script>
   </body>
 </html>

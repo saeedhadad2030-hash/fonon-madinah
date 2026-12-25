@@ -533,12 +533,12 @@ textarea {
 
 .category-card {
   overflow: hidden;
-  transform-style: preserve-3d;
+  transform-style: flat;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .category-card:hover {
-  transform: translateY(-10px) rotateX(4deg);
+  transform: translateY(-6px);
   box-shadow: 0 30px 80px rgba(7, 21, 33, 0.16);
 }
 
@@ -2215,10 +2215,9 @@ body.night-mode .faq-item {
    3D ENGINE & ANIMATION STYLES (Fonon 3D Suite)
    ========================================================================== */
 
-/* 3D Global Utility & Perspective Container */
+/* Remove global 3D context on .site-shell so position:fixed & button hit-testing work reliably on mobile and desktop */
 .site-shell {
-  perspective: 1200px;
-  transform-style: preserve-3d;
+  transform-style: flat;
 }
 
 .tilt-card {
@@ -6348,5 +6347,197 @@ body.night-mode .gallery-thumb span {
   .gallery-thumb span {
     padding: 9px 10px;
     font-size: 0.78rem;
+  }
+}
+
+/* ==========================================================================
+   CATEGORY ACTIONS HIT-TESTING + BALANCED 5-CARD GRID
+   ========================================================================== */
+.category-body {
+  position: relative;
+  z-index: 5;
+}
+
+.category-actions {
+  position: relative;
+  z-index: 6;
+  pointer-events: auto;
+}
+
+.category-actions .btn {
+  position: relative;
+  z-index: 7;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 641px) {
+  .categories-grid .category-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    width: min(100%, calc(50% - 12px));
+    justify-self: center;
+  }
+}
+
+/* Keep empty-state card clearly visible when dynamically filtered */
+.media-empty-state.is-visible {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.media-empty-state .btn {
+  margin-top: 14px;
+}
+
+/* ==========================================================================
+   VIDEO CARDS & MODAL — ZERO TEXT OVERLAYING VIDEO (MOBILE + DESKTOP)
+   ========================================================================== */
+.video-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.video-info {
+  position: static !important;
+  inset: auto !important;
+  padding: 12px 14px;
+  border-radius: 0;
+  background: #0d1f18;
+  color: #f4f8f5;
+  backdrop-filter: none;
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-info h3 {
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.video-modal {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.video-modal-card {
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+  max-height: 92dvh;
+  overflow: hidden;
+  background: #071521;
+}
+
+.video-modal .round-close {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: rgba(7, 21, 33, 0.82);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(8px);
+  line-height: 1;
+}
+
+.video-player-container {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+}
+
+.video-player-container iframe,
+.video-player-container video {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  object-fit: contain;
+  background: #000;
+}
+
+.video-player-container iframe[hidden],
+.video-player-container video[hidden] {
+  display: none !important;
+}
+
+.video-modal-card.is-vertical-modal {
+  max-width: 430px;
+  width: min(430px, 100%);
+}
+
+.video-modal-card.is-vertical-modal .video-player-container {
+  aspect-ratio: 9 / 16;
+  height: auto;
+  max-height: min(64vh, 620px);
+  max-height: min(64dvh, 620px);
+  flex: 0 1 auto;
+}
+
+.video-modal-floating-caption {
+  position: static !important;
+  inset: auto !important;
+  bottom: auto !important;
+  flex-shrink: 0;
+  padding: 16px 18px 18px;
+  background: #071521;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  backdrop-filter: none;
+}
+
+@media (max-width: 640px) {
+  .video-modal {
+    padding: 10px;
+  }
+  .video-modal-card {
+    border-radius: 18px;
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+  .video-modal-card.is-vertical-modal .video-player-container {
+    aspect-ratio: 9 / 16;
+    max-height: 58vh;
+    max-height: 58dvh;
+  }
+  .video-modal-floating-caption {
+    padding: 12px 14px 14px;
+    gap: 6px;
+  }
+  .video-modal-floating-caption h3 {
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+  .video-modal-floating-caption p {
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  .video-modal-floating-caption .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .video-info {
+    padding: 10px 12px;
+  }
+  .video-info h3 {
+    font-size: 0.86rem;
   }
 }
