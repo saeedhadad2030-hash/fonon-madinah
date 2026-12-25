@@ -58,7 +58,7 @@ const defaultData = {
   workHours: "السبت - الخميس: 9 ص - 10 م | الجمعة: إجازة",
   paymentMethods: "مدى • تحويل بنكي • دفعات عند الإنجاز",
   crNumber: "",
-  instagram: "saeed_hadad1",
+  instagram: "khldwlydbdlmnm",
   baProjects: [],
   videos: [],
   gallery: [],
@@ -515,7 +515,7 @@ async function loadFromSupabase() {
       merged.workHours = s.work_hours ?? merged.workHours;
       merged.paymentMethods = s.payment_methods ?? merged.paymentMethods;
       merged.crNumber = s.cr_number ?? "";
-      merged.instagram = s.instagram || merged.instagram;
+      merged.instagram = !s.instagram || s.instagram === "saeed_hadad1" ? defaultData.instagram : s.instagram;
     }
 
     if (!catsRes.error && Array.isArray(catsRes.data)) {
@@ -887,6 +887,12 @@ function updateContactLinks() {
     const el = $(sel);
     if (el) el.href = wa;
   });
+
+  const igFooter = $("#instagramFooter");
+  if (igFooter) {
+    const handle = String(siteData.instagram || defaultData.instagram).replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").split("?")[0].replace(/\/$/, "");
+    igFooter.href = `https://www.instagram.com/${handle}`;
+  }
 }
 
 function renderSite() {

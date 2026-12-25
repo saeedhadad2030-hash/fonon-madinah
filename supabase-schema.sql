@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   work_hours text NOT NULL DEFAULT 'السبت - الخميس: 9 ص - 10 م | الجمعة: إجازة',
   payment_methods text NOT NULL DEFAULT 'مدى • تحويل بنكي • دفعات عند الإنجاز',
   cr_number text NOT NULL DEFAULT '',
-  instagram text NOT NULL DEFAULT 'saeed_hadad1',
+  instagram text NOT NULL DEFAULT 'khldwlydbdlmnm',
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -402,7 +402,7 @@ VALUES (
   'السبت - الخميس: 9 ص - 10 م | الجمعة: إجازة',
   'مدى • تحويل بنكي • دفعات عند الإنجاز',
   '',
-  'saeed_hadad1'
+  'khldwlydbdlmnm'
 )
 ON CONFLICT (id) DO NOTHING;
 

@@ -6098,3 +6098,15 @@ section[hidden] {
     border-radius: 16px;
   }
 }
+
+.contact-btn-ig {
+  background: linear-gradient(135deg, rgba(225, 48, 108, 0.9), rgba(193, 53, 132, 0.9));
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  flex: 0 1 auto !important;
+}
+
+.contact-btn-ig:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+}
