@@ -1222,11 +1222,13 @@ function renderGallery() {
   }
 
   if (stage3d) {
-    stage3d.style.display = "";
-    stage3d.innerHTML = gallery
+    const carouselItems = gallery.slice(0, 5);
+    const step = 24 / Math.max(1, carouselItems.length);
+    stage3d.style.display = carouselItems.length >= 2 ? "" : "none";
+    stage3d.innerHTML = carouselItems
       .map(
         (item, index) => `
-          <button class="gallery-card" type="button" data-gallery-index="${item.originalIndex}" data-title="${escapeHtml(item.title)}" style="--delay: ${index * -4.8}s">
+          <button class="gallery-card" type="button" data-gallery-index="${item.originalIndex}" data-title="${escapeHtml(item.title)}" style="--delay: ${(-index * step).toFixed(2)}s">
             ${imageMarkup(item.image, item.title)}
           </button>
         `
