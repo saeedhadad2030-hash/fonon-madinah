@@ -6267,3 +6267,13 @@ body.night-mode .articles-more-btn:hover {
 .hero-banner-card {
   transform: none !important;
 }
+
+/* Balanced row for vertical reels showcase on desktop */
+@media (min-width: 981px) {
+  .video-grid:not(.is-empty) {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
+    gap: 20px;
+    max-width: 1180px;
+    margin-inline: auto;
+  }
+}
