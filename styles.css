@@ -6551,3 +6551,407 @@ body.night-mode .gallery-thumb span {
     font-size: 0.86rem;
   }
 }
+
+/* ==========================================================================
+   CROSS-DEVICE RESPONSIVE POLISH — MOBILE-FIRST, TABLET & LAPTOP CONSISTENCY
+   ========================================================================== */
+
+/* 1. Layering: keep floating bar strictly beneath all modals, lightbox & dashboard */
+.floating-action-bar {
+  z-index: 9000 !important;
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.dashboard {
+  z-index: 9500 !important;
+}
+
+.admin-login {
+  z-index: 10020 !important;
+}
+
+.lightbox {
+  z-index: 10050 !important;
+}
+
+.video-modal {
+  z-index: 10060 !important;
+}
+
+.article-modal {
+  z-index: 10070 !important;
+}
+
+.callback-modal {
+  z-index: 10080 !important;
+}
+
+.editor-modal {
+  z-index: 10100 !important;
+}
+
+.confirm-modal {
+  z-index: 10120 !important;
+}
+
+.toast-stack {
+  z-index: 10200 !important;
+}
+
+/* 2. Footer clears floating bar + iPhone home indicator */
+.footer {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+/* 3. Smooth touch-scrollable chip strips without ugly scrollbars */
+.gallery-filters,
+.ba-project-tabs {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.gallery-filters::-webkit-scrollbar,
+.ba-project-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* 4. Tablet & small laptop breakpoint (prevents 7-link topbar crowding) */
+@media (max-width: 1060px) {
+  .topbar {
+    inset-block-start: 12px;
+    width: calc(100% - 22px);
+  }
+
+  .menu-toggle {
+    display: inline-grid;
+  }
+
+  .main-nav {
+    position: absolute;
+    top: calc(100% + 10px);
+    inset-inline: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    box-shadow: 0 18px 46px rgba(7, 21, 33, 0.16);
+    backdrop-filter: blur(18px);
+    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+  }
+
+  .main-nav.is-open {
+    display: flex;
+  }
+
+  .main-nav a {
+    text-align: center;
+    padding: 12px 14px;
+    font-size: 0.96rem;
+  }
+
+  body.night-mode .main-nav {
+    background: rgba(16, 26, 22, 0.97);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  }
+
+  body.night-mode .main-nav a {
+    color: #e9f2ed;
+  }
+
+  /* Fix iOS/Android background-attachment: fixed jank & scaling distortion */
+  .gallery-band {
+    background-attachment: scroll;
+  }
+}
+
+/* 5. Consistent tablet 2-column rhythm */
+@media (min-width: 641px) and (max-width: 980px) {
+  .video-grid:not(.is-empty) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px;
+  }
+
+  .gallery-thumbs {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .section,
+  .gallery-band {
+    padding: 64px 20px;
+  }
+
+  .hero {
+    min-height: auto;
+    padding: 118px 20px 64px;
+  }
+}
+
+/* 6. Mobile-first polish (≤ 640px) — the primary audience */
+@media (max-width: 640px) {
+  .topbar {
+    top: max(8px, env(safe-area-inset-top));
+    width: calc(100% - 16px);
+    height: 60px;
+    padding: 6px 10px;
+    gap: 8px;
+    border-radius: 16px;
+  }
+
+  .brand strong {
+    font-size: 1.08rem;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+  }
+
+  .brand-mark svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .menu-toggle {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  /* Hero spacing & readable typography */
+  .hero {
+    padding: calc(88px + env(safe-area-inset-top)) 16px 46px;
+  }
+
+  .hero-copy {
+    text-align: center;
+  }
+
+  .hero-copy .eyebrow {
+    font-size: 0.82rem;
+    margin-bottom: 8px;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(1.9rem, 8.6vw, 2.55rem);
+    line-height: 1.24;
+  }
+
+  .hero-copy > p:not(.eyebrow) {
+    font-size: 0.96rem;
+    line-height: 1.75;
+    margin: 14px 0 18px;
+  }
+
+  .hero-buttons {
+    gap: 10px;
+  }
+
+  .hero-buttons .btn {
+    min-height: 46px;
+    font-size: 0.94rem;
+  }
+
+  .trust-strip {
+    margin-top: 20px;
+    gap: 6px;
+  }
+
+  .trust-strip span {
+    font-size: 0.74rem;
+    padding: 5px 10px;
+  }
+
+  /* Compact category cards with balanced side-by-side buttons */
+  .category-media {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .category-body {
+    padding: 16px 14px 18px;
+  }
+
+  .category-body h3 {
+    font-size: 1.24rem;
+    line-height: 1.4;
+  }
+
+  .category-body p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    margin: 8px 0 14px;
+  }
+
+  .category-actions {
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .category-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 10px;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+
+  /* 2-column compact Reels grid on phones (cuts scroll in half, feels native!) */
+  .video-grid:not(.is-empty) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px;
+  }
+
+  .video-card.is-horizontal {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  /* Center an odd last vertical reel cleanly above the wide horizontal video */
+  .video-card.is-vertical:nth-last-child(2):nth-child(odd) {
+    grid-column: 1 / -1;
+    max-width: 230px;
+    width: 100%;
+    justify-self: center;
+  }
+
+  .video-card {
+    min-height: 0;
+    border-radius: 14px;
+  }
+
+  .video-card.is-vertical .video-media-frame {
+    max-height: 300px;
+  }
+
+  .video-orientation-pill {
+    top: 8px;
+    inset-inline-start: 8px;
+    font-size: 0.64rem;
+    padding: 3px 7px;
+  }
+
+  .play-icon-shape {
+    width: 44px;
+    height: 44px;
+    font-size: 1.05rem;
+  }
+
+  .video-info {
+    padding: 9px 10px;
+  }
+
+  .video-info h3 {
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  /* Gallery 3D carousel slightly more compact on phones */
+  .gallery-3d {
+    min-height: 310px;
+  }
+
+  .gallery-card {
+    width: min(195px, 58vw);
+    height: 245px;
+  }
+
+  /* Lightbox fits cleanly on phones with controls & close button always reachable */
+  .lightbox-card {
+    width: calc(100% - 20px);
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 16px;
+  }
+
+  .lightbox-card img {
+    max-height: 56vh;
+    max-height: 56dvh;
+  }
+
+  .lightbox-info {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .lightbox-info h2 {
+    font-size: 0.96rem;
+    line-height: 1.45;
+  }
+
+  .lightbox-info p {
+    font-size: 0.78rem;
+  }
+
+  .lightbox .round-close {
+    width: 38px;
+    height: 38px;
+    top: 10px;
+    inset-inline-end: 10px;
+  }
+
+  /* Prevent iOS Safari zoom when tapping form fields */
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"],
+  input[type="password"],
+  input[type="url"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Slightly calmer floating bar for narrow phones */
+  .floating-action-bar {
+    width: calc(100% - 14px);
+    max-width: 440px;
+    padding: 5px;
+    gap: 4px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .floating-action-bar .bar-btn {
+    padding: 9px 6px;
+    font-size: 0.75rem;
+    gap: 4px;
+    min-height: 40px;
+  }
+}
+
+/* 7. Extra-narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  .brand strong {
+    font-size: 0.98rem;
+  }
+
+  .nav-actions .callback-trigger {
+    padding: 0;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    justify-content: center;
+  }
+
+  .nav-actions .callback-trigger span {
+    display: none;
+  }
+
+  .category-actions {
+    flex-direction: column;
+  }
+
+  .floating-action-bar .bar-label {
+    font-size: 0.68rem;
+  }
+
+  .video-card.is-vertical .video-media-frame {
+    max-height: 255px;
+  }
+}
