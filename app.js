@@ -67,6 +67,7 @@ const defaultData = {
     { label: "الرئيسية", href: "#home" },
     { label: "الأقسام", href: "#sections" },
     { label: "الأعمال", href: "#gallery" },
+    { label: "الفيديوهات", href: "#videos" },
     { label: "قبل وبعد", href: "#transformation" },
     { label: "المقالات", href: "#articles" },
     { label: "تواصل معنا", href: "#contact" },
@@ -612,41 +613,7 @@ async function verifyAdminSession() {
 async function loadInquiries() {
   if (!sb || !currentAdminUser) {
     inquiriesData = [];
-    // 7. Articles — Inline auto-save cards with 1-click cover photo swap
-  const articlesMgr = $("#articlesManager");
-  if (articlesMgr) {
-    articlesMgr.innerHTML = siteData.articles?.length
-      ? siteData.articles
-          .map(
-            (item, idx) => `
-              <article class="article-dash-card dash-item" data-type="article" data-index="${idx}">
-                <div class="v-card-media ${item.coverImage ? "" : "is-empty-media"}">
-                  ${item.coverImage ? imageMarkup(item.coverImage, item.title) : `<span class="empty-media-label">📰 بدون صورة</span>`}
-                  <label class="quick-photo-btn">
-                    📷 تغيير الغلاف
-                    <input type="file" accept="image/*" data-quick-replace="articleCover" data-index="${idx}" hidden />
-                  </label>
-                </div>
-                <div class="article-dash-fields">
-                  <input class="inline-input" type="text" value="${escapeHtml(item.title)}" data-inline-field="title" placeholder="عنوان المقال" aria-label="عنوان المقال" />
-                  <input class="inline-input" type="text" value="${escapeHtml(item.summary)}" data-inline-field="summary" placeholder="ملخص مختصر (اختياري)" aria-label="ملخص المقال" />
-                  <textarea class="inline-textarea" rows="3" data-inline-field="content" placeholder="محتوى المقال" aria-label="محتوى المقال">${escapeHtml(item.content)}</textarea>
-                  <div class="v-card-footer">
-                    <div class="dash-actions">
-                      <button type="button" data-action="up" title="أعلى">↑</button>
-                      <button type="button" data-action="down" title="أسفل">↓</button>
-                    </div>
-                    <button type="button" class="act-delete" data-action="delete" title="حذف المقال">🗑 حذف</button>
-                  </div>
-                </div>
-              </article>
-            `
-          )
-          .join("")
-      : `<div class="inquiry-empty">لا توجد مقالات حالياً — اكتب أول مقال بالأعلى واضغط «نشر وحفظ المقال».</div>`;
-  }
-
-  renderInquiries();
+    renderInquiries();
     return;
   }
   const { data, error } = await sb
@@ -655,40 +622,6 @@ async function loadInquiries() {
     .order("created_at", { ascending: false })
     .limit(50);
   if (!error) inquiriesData = data || [];
-  // 7. Articles — Inline auto-save cards with 1-click cover photo swap
-  const articlesMgr = $("#articlesManager");
-  if (articlesMgr) {
-    articlesMgr.innerHTML = siteData.articles?.length
-      ? siteData.articles
-          .map(
-            (item, idx) => `
-              <article class="article-dash-card dash-item" data-type="article" data-index="${idx}">
-                <div class="v-card-media ${item.coverImage ? "" : "is-empty-media"}">
-                  ${item.coverImage ? imageMarkup(item.coverImage, item.title) : `<span class="empty-media-label">📰 بدون صورة</span>`}
-                  <label class="quick-photo-btn">
-                    📷 تغيير الغلاف
-                    <input type="file" accept="image/*" data-quick-replace="articleCover" data-index="${idx}" hidden />
-                  </label>
-                </div>
-                <div class="article-dash-fields">
-                  <input class="inline-input" type="text" value="${escapeHtml(item.title)}" data-inline-field="title" placeholder="عنوان المقال" aria-label="عنوان المقال" />
-                  <input class="inline-input" type="text" value="${escapeHtml(item.summary)}" data-inline-field="summary" placeholder="ملخص مختصر (اختياري)" aria-label="ملخص المقال" />
-                  <textarea class="inline-textarea" rows="3" data-inline-field="content" placeholder="محتوى المقال" aria-label="محتوى المقال">${escapeHtml(item.content)}</textarea>
-                  <div class="v-card-footer">
-                    <div class="dash-actions">
-                      <button type="button" data-action="up" title="أعلى">↑</button>
-                      <button type="button" data-action="down" title="أسفل">↓</button>
-                    </div>
-                    <button type="button" class="act-delete" data-action="delete" title="حذف المقال">🗑 حذف</button>
-                  </div>
-                </div>
-              </article>
-            `
-          )
-          .join("")
-      : `<div class="inquiry-empty">لا توجد مقالات حالياً — اكتب أول مقال بالأعلى واضغط «نشر وحفظ المقال».</div>`;
-  }
-
   renderInquiries();
 }
 
