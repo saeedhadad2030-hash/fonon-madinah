@@ -134,6 +134,8 @@ function loadLocalCache() {
 let siteData = normalizeData(loadLocalCache() || structuredClone(defaultData));
 let inquiriesData = [];
 let activeGalleryCategory = "all";
+let showAllArticles = false;
+const ARTICLES_INITIAL_COUNT = 6;
 let activeDashTab = "settings";
 let activeDashGalleryFilter = "all";
 let activeBaProjectIndex = 0;
@@ -993,18 +995,30 @@ function renderSite() {
   observeReveals();
 }
 
+function estimateReadTime(text) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
+  const mins = Math.max(1, Math.round(words / 160));
+  if (mins === 1) return "قراءة دقيقة";
+  if (mins === 2) return "قراءة دقيقتين";
+  return `قراءة ${mins} دقائق`;
+}
+
 function renderArticles() {
   const section = $("#articles");
   const grid = $("#articlesGrid");
+  const moreWrap = $("#articlesMoreWrap");
+  const moreBtn = $("#toggleAllArticlesBtn");
   if (!section || !grid) return;
   const articles = siteData.articles || [];
   if (!articles.length) {
     section.hidden = true;
     grid.innerHTML = "";
+    if (moreWrap) moreWrap.hidden = true;
     return;
   }
   section.hidden = false;
-  grid.innerHTML = articles
+  const visible = showAllArticles ? articles : articles.slice(0, ARTICLES_INITIAL_COUNT);
+  grid.innerHTML = visible
     .map(
       (a, idx) => `
         <article class="article-card reveal" data-article-index="${idx}">
@@ -1012,12 +1026,23 @@ function renderArticles() {
           <div class="article-card-body">
             <h3>${escapeHtml(a.title)}</h3>
             <p>${escapeHtml(a.summary || a.content)}</p>
-            <span class="article-read-more">اقرأ المقال كاملاً ←</span>
+            <div class="article-card-footer">
+              <span class="article-read-more">اقرأ المقال كاملاً ←</span>
+              <span class="article-read-time">${estimateReadTime(a.content || a.summary)}</span>
+            </div>
           </div>
         </article>
       `
     )
     .join("");
+
+  if (moreWrap && moreBtn) {
+    const hasMore = articles.length > ARTICLES_INITIAL_COUNT;
+    moreWrap.hidden = !hasMore;
+    moreBtn.textContent = showAllArticles
+      ? "عرض أقل"
+      : `عرض جميع المقالات (${articles.length})`;
+  }
 }
 
 function openArticleModal(index) {
@@ -1041,6 +1066,9 @@ function openArticleModal(index) {
     $("#articleModalDate").textContent = article.createdAt
       ? new Date(article.createdAt).toLocaleDateString("ar-SA")
       : "";
+  }
+  if ($("#articleModalReadTime")) {
+    $("#articleModalReadTime").textContent = estimateReadTime(article.content || article.summary);
   }
   if ($("#articleModalContent")) $("#articleModalContent").textContent = article.content || article.summary || "";
   if ($("#articleModalWhatsapp")) {
@@ -2350,6 +2378,17 @@ function bindEvents() {
 
   $("#closeArticleBackdrop")?.addEventListener("click", closeArticleModal);
   $("#closeArticleBtn")?.addEventListener("click", closeArticleModal);
+  $("#closeArticleBottomBtn")?.addEventListener("click", closeArticleModal);
+  $("#toggleAllArticlesBtn")?.addEventListener("click", () => {
+    showAllArticles = !showAllArticles;
+    renderArticles();
+    observeReveals();
+    if (!showAllArticles) {
+      const topbarHeight = $(".topbar")?.offsetHeight || 80;
+      const top = ($("#articles")?.getBoundingClientRect().top || 0) + window.pageYOffset - topbarHeight - 16;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  });
 
   /* Quick Inline Add: Feature */
   $("#quickAddFeatureForm")?.addEventListener("submit", async (event) => {

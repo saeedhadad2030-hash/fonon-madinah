@@ -6110,3 +6110,160 @@ section[hidden] {
   filter: brightness(1.08);
   transform: translateY(-2px);
 }
+
+/* ==========================================================================
+   FINAL LAYOUT SYMMETRY — 2x2 CATEGORIES, 6+EXPAND ARTICLES, CONTACT ROWS
+   ========================================================================== */
+/* Balanced 2x2 Categories grid on desktop & tablet */
+@media (min-width: 641px) {
+  .categories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 24px;
+    max-width: 1120px;
+    margin-inline: auto;
+  }
+  .categories-grid .category-media {
+    aspect-ratio: 16 / 10;
+    height: auto;
+  }
+}
+
+/* Articles 3x2 balanced grid + expand button */
+@media (min-width: 981px) {
+  .articles-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 22px;
+  }
+}
+
+.article-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(7, 21, 33, 0.06);
+}
+
+.article-card-footer .article-read-more {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.article-read-time {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+body.night-mode .article-card-footer {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+body.night-mode .article-read-time {
+  color: #b7c9bf;
+}
+
+.articles-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 26px;
+}
+
+.articles-more-btn {
+  padding: 11px 28px;
+  border-radius: 999px;
+  font-weight: 800;
+  border: 1px solid rgba(10, 123, 75, 0.28);
+  color: var(--green);
+  background: #ffffff;
+  box-shadow: 0 8px 22px rgba(7, 21, 33, 0.06);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.articles-more-btn:hover {
+  background: var(--green);
+  color: #ffffff;
+  border-color: var(--green);
+  transform: translateY(-2px);
+}
+
+body.night-mode .articles-more-btn {
+  background: #16221d;
+  color: #f7dc7d;
+  border-color: rgba(228, 182, 47, 0.36);
+}
+
+body.night-mode .articles-more-btn:hover {
+  background: rgba(228, 182, 47, 0.16);
+}
+
+/* Article modal meta + balanced actions */
+.article-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.article-modal-meta small:not(:empty) + small:not(:empty)::before {
+  content: "•";
+  margin-inline-end: 12px;
+  opacity: 0.5;
+}
+
+.article-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(7, 21, 33, 0.08);
+}
+
+.article-modal-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+/* Cleaner calm Hero background */
+.hero-bg {
+  background-image:
+    linear-gradient(120deg, rgba(4, 24, 17, 0.92), rgba(7, 44, 31, 0.78) 54%, rgba(5, 22, 17, 0.65)),
+    var(--hero-image);
+}
+
+/* Calm Marquee pause on hover */
+.offer-band:hover .marquee {
+  animation-play-state: paused;
+}
+
+/* Balanced 2-row Contact action buttons */
+.contact-card .contact-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.contact-card .contact-actions .btn {
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+  padding: 12px 14px;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 480px) {
+  .contact-card .contact-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Remove hover wiggle on fixed hero banner card */
+.hero-banner-card {
+  transform: none !important;
+}
