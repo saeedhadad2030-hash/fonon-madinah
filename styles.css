@@ -6955,3 +6955,93 @@ body.night-mode .gallery-thumb span {
     max-height: 255px;
   }
 }
+
+/* ==========================================================================
+   SOCIAL PLATFORM BUTTONS & GOVERNORATE COVERAGE CHIPS
+   ========================================================================== */
+.contact-card .contact-actions .contact-btn-copy {
+  grid-column: 1 / -1;
+}
+
+.social-links-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+
+.social-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.social-ig {
+  background: linear-gradient(135deg, #e1306c, #b52d85);
+}
+
+.social-yt {
+  background: #ff0000;
+}
+
+.social-tt {
+  background: #111111;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.social-x {
+  background: #0f1419;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.governorate-chips {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(22, 64, 48, 0.18);
+}
+
+.governorate-chips span {
+  background: rgba(22, 64, 48, 0.12) !important;
+  color: #164030 !important;
+  border-color: rgba(22, 64, 48, 0.28) !important;
+  font-weight: 800 !important;
+}
+
+body.night-mode .governorate-chips {
+  border-bottom-color: rgba(228, 182, 47, 0.22);
+}
+
+body.night-mode .governorate-chips span {
+  background: rgba(228, 182, 47, 0.14) !important;
+  color: #f7dc7d !important;
+  border-color: rgba(228, 182, 47, 0.36) !important;
+}
+
+@media (max-width: 640px) {
+  .social-links-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .social-btn {
+    font-size: 0.86rem;
+    min-height: 44px;
+  }
+}
