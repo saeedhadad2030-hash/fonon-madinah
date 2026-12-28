@@ -404,6 +404,21 @@ function whatsappHref(number, customText) {
   return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(text)}`;
 }
 
+let lastAdsConversionAt = 0;
+function trackAdsConversion(source) {
+  const now = Date.now();
+  if (now - lastAdsConversionAt < 3000) return;
+  lastAdsConversionAt = now;
+  if (typeof window.gtag === "function") {
+    window.gtag("event", "conversion", {
+      send_to: "AW-18661524631/KBUzCKmYydYdEJeJwcJF",
+      value: 1.0,
+      currency: "EGP",
+      event_label: source || "lead",
+    });
+  }
+}
+
 function getCategoryTitle(categoryId) {
   return siteData.categories.find((c) => c.id === categoryId)?.title || "كل الأعمال";
 }
@@ -2481,6 +2496,7 @@ function bindEvents() {
         `• الفترة المفضلة للاتصال: ${prefTime}\n` +
         `• الخدمات المطلوبة: ${servicesText}`;
 
+      trackAdsConversion("estimator");
       window.open(whatsappHref(siteData.whatsapp || siteData.phone, message), "_blank", "noreferrer");
       showToast("تم تجهيز تفاصيل طلبك وتحويلك للواتساب بنجاح", "success");
       window.setTimeout(() => {
@@ -2589,6 +2605,7 @@ function bindEvents() {
       `• رقم الجوال: ${normalizedPhone}`;
     closeCallback();
     $("#callbackForm").reset();
+    trackAdsConversion("callback");
     window.open(whatsappHref(siteData.whatsapp || siteData.phone, msg), "_blank", "noreferrer");
     showToast("تم تسجيل طلب الاتصال وتحويلك للواتساب بنجاح", "success");
     window.setTimeout(() => {
@@ -2803,6 +2820,12 @@ function bindEvents() {
 
   /* Delegated clicks */
   document.addEventListener("click", async (event) => {
+    if (event.target.closest('a[href^="tel:"]')) {
+      trackAdsConversion("call");
+    } else if (event.target.closest('a[href*="wa.me/"]')) {
+      trackAdsConversion("whatsapp");
+    }
+
     const categoryWorkLink = event.target.closest(".category-work-link");
     if (categoryWorkLink) {
       event.preventDefault();
