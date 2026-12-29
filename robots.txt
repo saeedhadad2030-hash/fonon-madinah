@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fonon-madinah.vercel.app/sitemap.xml
+Sitemap: https://www.fononmadinah.com/sitemap.xml
