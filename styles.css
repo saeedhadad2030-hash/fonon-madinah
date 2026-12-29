@@ -13340,3 +13340,282 @@ body.night-mode .topbar .brand-mark {
     justify-content: center !important;
   }
 }
+
+/* ==========================================================================
+   COMPACT CONTACT & SERVICE-AREA DUO — DESKTOP + MOBILE (2026-12-29 v18)
+   Kills huge empty dark space on desktop & cuts mobile height by ~55%
+   ========================================================================== */
+.section.contact-section {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
+  align-items: start !important;
+  gap: 24px !important;
+  padding-block: 64px 48px !important;
+}
+
+.contact-card {
+  padding: 36px 32px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+}
+
+.contact-card-body {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  padding: 0 !important;
+}
+
+.contact-card .contact-eyebrow {
+  margin: 0 !important;
+}
+
+.contact-card h2 {
+  margin: 0 !important;
+  font-size: clamp(1.55rem, 2.8vw, 2.25rem) !important;
+  line-height: 1.28 !important;
+}
+
+.contact-card .contact-desc {
+  margin: 0 !important;
+  font-size: 0.96rem !important;
+  line-height: 1.72 !important;
+}
+
+.contact-card .trust-details {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 4px 0 !important;
+}
+
+.contact-card .trust-detail-item {
+  padding: 12px 14px !important;
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  gap: 10px !important;
+}
+
+.contact-card .trust-detail-item small {
+  color: var(--fx-gold-soft) !important;
+  font-size: 0.74rem !important;
+}
+
+.contact-card .trust-detail-item strong {
+  color: #ffffff !important;
+  font-size: 0.84rem !important;
+  line-height: 1.4 !important;
+}
+
+.contact-card .contact-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin-top: 4px !important;
+}
+
+.service-area-card {
+  padding: 26px 24px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+.service-area-card .service-area-badge {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+}
+
+.service-area-card .service-area-title {
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+}
+
+.service-area-card .service-area-note {
+  font-size: 0.86rem !important;
+  margin: 0 !important;
+  line-height: 1.55 !important;
+}
+
+.service-area-card .district-chips {
+  gap: 6px !important;
+  margin: 0 !important;
+}
+
+.service-area-card .district-btn {
+  padding: 6px 12px !important;
+  font-size: 0.8rem !important;
+}
+
+.service-area-card .district-live-card {
+  margin-top: 6px !important;
+  padding: 13px 16px !important;
+}
+
+.service-area-card .madinah-map-frame {
+  margin-top: 8px !important;
+  height: 170px !important;
+  border-radius: 18px !important;
+}
+
+/* Tablet & Mobile — ultra-compact, swipeable strips, ~55% shorter! */
+@media (max-width: 900px) {
+  .section.contact-section {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+    padding-block: 38px 28px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .section.contact-section {
+    width: calc(100% - 20px) !important;
+    gap: 12px !important;
+    padding-block: 30px 24px !important;
+  }
+
+  .contact-card {
+    padding: 22px 18px !important;
+    border-radius: 22px !important;
+  }
+
+  .contact-card-body {
+    gap: 12px !important;
+  }
+
+  .contact-card h2 {
+    font-size: 1.35rem !important;
+  }
+
+  .contact-card .contact-desc {
+    font-size: 0.86rem !important;
+    line-height: 1.6 !important;
+  }
+
+  .contact-card .trust-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .contact-card .trust-detail-item {
+    padding: 9px 10px !important;
+    border-radius: 12px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+
+  .contact-card .trust-detail-icon svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .contact-card .trust-detail-item strong {
+    font-size: 0.74rem !important;
+    line-height: 1.35 !important;
+  }
+
+  .contact-card .contact-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+
+  .contact-card .contact-actions .contact-btn-copy {
+    grid-column: 1 / -1 !important;
+    padding-block: 9px !important;
+  }
+
+  .contact-card .contact-actions .btn {
+    min-height: 42px !important;
+    padding: 9px 10px !important;
+    font-size: 0.82rem !important;
+    justify-content: center !important;
+  }
+
+  .service-area-card {
+    padding: 18px 14px !important;
+    border-radius: 22px !important;
+    gap: 8px !important;
+  }
+
+  .service-area-card .service-area-badge {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .service-area-card .service-area-badge svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .service-area-card .service-area-title {
+    font-size: 0.88rem !important;
+    line-height: 1.45 !important;
+  }
+
+  .service-area-card .service-area-note {
+    font-size: 0.78rem !important;
+  }
+
+  /* Native swipeable single-line chip rows save ~250px of vertical height on phones! */
+  .service-area-card .district-chips {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    justify-content: flex-start !important;
+    padding-bottom: 4px !important;
+    gap: 6px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .service-area-card .district-chips::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .service-area-card .district-btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    padding: 6px 12px !important;
+    font-size: 0.76rem !important;
+  }
+
+  .service-area-card .district-live-card {
+    flex-direction: row !important;
+    align-items: center !important;
+    text-align: right !important;
+    padding: 11px 12px !important;
+    gap: 10px !important;
+  }
+
+  .service-area-card .district-live-card strong {
+    font-size: 0.82rem !important;
+  }
+
+  .service-area-card .district-live-card small {
+    font-size: 0.72rem !important;
+    line-height: 1.4 !important;
+  }
+
+  .service-area-card .district-live-card .btn {
+    width: auto !important;
+    flex-shrink: 0 !important;
+    padding: 8px 12px !important;
+    font-size: 0.76rem !important;
+  }
+
+  .service-area-card .madinah-map-frame {
+    height: 135px !important;
+    margin-top: 4px !important;
+    border-radius: 14px !important;
+  }
+}
