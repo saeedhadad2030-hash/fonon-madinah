@@ -72,7 +72,7 @@ const defaultData = {
     { label: "المقالات", href: "#articles" },
     { label: "تواصل معنا", href: "#contact" },
   ],
-  badges: ["المدينة والمحافظات", "مقاومة لحرارة الشمس", "معاينة مجانية", "ضمان بعد التسليم"],
+  badges: ["المدينة المنورة وضواحيها", "مقاومة لحرارة الشمس", "معاينة مجانية", "ضمان بعد التسليم"],
   categories: [
     {
       id: "roofs",
@@ -141,8 +141,58 @@ function loadLocalCache() {
 let siteData = normalizeData(loadLocalCache() || structuredClone(defaultData));
 let inquiriesData = [];
 let activeGalleryCategory = "all";
+let activePortfolioTab = "photos";
+let galleryViewMode = "albums";
+let showAllVideos = false;
+const VIDEOS_INITIAL_COUNT = 6;
+let activeReviewIndex = 0;
+let articlesViewMode = "tree";
+let activeTreeLeafIndex = 0;
 let showAllArticles = false;
 const ARTICLES_INITIAL_COUNT = 6;
+const builtInGardenTips = [
+  {
+    title: "كيف تحافظ على برودة ولون العشب الصناعي؟",
+    summary: "خطوات أسبوعية بسيطة لإزالة الغبار وحفظ النعومة طوال صيف المدينة المنورة.",
+    content:
+      "العشب الصناعي المصمّم بحماية UV يتحمّل حرارة الشمس العالية، لكن للمحافظة على شكله الجديد لسنوات يُنصح برشّه بخفة بالماء في وقت مبكر أو بعد الغروب مرة أسبوعياً لإزالة الغبار المتراكم.\n\nكما يساعد تمشيط الشعيرات بفرشاة بلاستيكية ناعمة عكس اتجاهها كل أسبوعين على بقاء العشب واقفاً وممتلئاً، مع تجنب وضع الفحم أو الأجسام شديدة السخونة مباشرة عليه.",
+    coverImage: "assets/categories/grass.webp",
+    isBuiltIn: true,
+  },
+  {
+    title: "أفضل أوقات الري الذكي في أجواء المدينة",
+    summary: "متى تسقي حديقتك لتقليل تبخّر الماء وحماية الجذور من الإجهاد الحراري؟",
+    content:
+      "الوقت الذهبي للري في المدينة المنورة هو ما بين الفجر وحتى قبل شروق الشمس بساعة، أو بعد صلاة المغرب. في هاتين الفترتين تنخفض نسبة التبخر بشكل كبير وتصل الرطوبة للجذور بفعالية.\n\nاستخدام شبكات الري بالتنقيط مع مؤقّت أوتوماتيكي يوفّر حتى 40% من استهلاك المياه ويمنح النباتات انتظاماً يحافظ على اخضرارها طوال العام.",
+    coverImage: "assets/categories/roofs.webp",
+    isBuiltIn: true,
+  },
+  {
+    title: "إطالة عمر البرجولات والمظلات الخارجية",
+    summary: "نصائح سريعة لحماية الخشب المعالج والحديد والدهانات من الشمس والغبار.",
+    content:
+      "للحفاظ على جمال البرجولات والجلسات الخارجية، يُفضّل غسل السقف والأعمدة بماء هادئ كل شهر لإزالة طبقة الغبار قبل التصاقها، وفحص نقاط تصريف المياه والتوصيلات الكهربائية للإضاءة المخفية.\n\nوفي حال وجود عناصر خشبية أو بديل خشب مكشوفة للشمس المباشرة طوال اليوم، فإن تجديد طبقة الحماية الشفافة سنوياً يحافظ على لونها الدافئ وملمسها الأنيق.",
+    coverImage: "assets/categories/pergolas.webp",
+    isBuiltIn: true,
+  },
+  {
+    title: "سرّ بقاء الشلالات والنوافير صافية بدون روائح",
+    summary: "روتين شهري مختصر للمضخة والفلاتر ونسبة تعويض الماء المتبخر.",
+    content:
+      "ارتفاع الحرارة يزيد سرعة تبخر الماء في الشلالات الجدارية، لذلك من المهم تعويض منسوب الماء أسبوعياً حتى لا تعمل المضخة على الجاف.\n\nتنظيف الفلتر الإسفنجي للمضخة كل 3 إلى 4 أسابيع مع تجديد الماء كاملاً مرة كل شهر ونصف يمنع تكوّن الترسبات الكلسية ويحافظ على صوت الماء النقي وصفاء الإضاءة الغاطسة.",
+    coverImage: "assets/categories/waterfalls.webp",
+    isBuiltIn: true,
+  },
+  {
+    title: "معايير تركيب البورسلين الخارجي بدون هبوط",
+    summary: "أهم 3 أسرار تضمن استواء أرضيات الأحواش ومقاومتها للشمس والمياه.",
+    content:
+      "الأرضية الخارجية الناجحة تبدأ بتجهيز الميول الصحيحة لتصريف مياه الغسيل والأمطار نحو الصفايات المخفية، ثم اختيار غراء خارجي مخصص يتحمّل التمدد الحراري.\n\nاستخدام ميزان الليزر مع كلبسات التوازن يضمن سطحاً مستوياً خالياً من الفروقات (الشفط)، مع ترك فواصل تمدد مدروسة ومملوءة بترويبة مقاومة للماء والأشعة فوق البنفسجية.",
+    coverImage: "assets/categories/tiles.webp",
+    isBuiltIn: true,
+  },
+];
+let lightboxHistoryPushed = false;
 let activeDashTab = "settings";
 let activeDashGalleryFilter = "all";
 let activeBaProjectIndex = 0;
@@ -522,9 +572,9 @@ async function loadFromSupabase() {
     ]);
 
     // Also fall back gracefully when Supabase fails on one table by starting from current cache
-  const merged = structuredClone(siteData);
-  if (merged.phone === "0500000000") merged.phone = defaultData.phone;
-  if (merged.whatsapp === "966500000000") merged.whatsapp = defaultData.whatsapp;
+    const merged = structuredClone(siteData);
+    if (merged.phone === "0500000000") merged.phone = defaultData.phone;
+    if (merged.whatsapp === "966500000000") merged.whatsapp = defaultData.whatsapp;
     if (settingsRes.data) {
       const s = settingsRes.data;
       const isPlaceholderPhone = !s.phone || s.phone === "0500000000";
@@ -652,7 +702,7 @@ async function submitInquiry(payload) {
 
     // إرسال إشعار فوري عبر Edge Function (تليجرام أو بريد إلكتروني عند ضبط الأسرار)
     if (data?.id) {
-      sb.functions.invoke("notify-inquiry", { body: { inquiry_id: data.id } }).catch(() => {});
+      sb.functions.invoke("notify-inquiry", { body: { inquiry_id: data.id } }).catch(() => { });
     }
   } catch (err) {
     console.warn("Could not store inquiry:", err?.message || err);
@@ -839,10 +889,17 @@ function updateContactLinks() {
     if (span) span.textContent = hasGallery ? "اكتشف أعمالنا" : "احسب تكلفة حديقتك";
   }
 
-  ["#whatsappButton", "#whatsappFooter", "#barWhatsappBtn"].forEach((sel) => {
+  ["#whatsappButton", "#whatsappFooter", "#barWhatsappBtn", "#servicesCtaWa", "#grassVerdictWa"].forEach((sel) => {
     const el = $(sel);
     if (el) el.href = wa;
   });
+  const distWa = $("#districtLiveWa");
+  if (distWa && !distWa.dataset.customArea) {
+    distWa.href = whatsappHref(
+      siteData.whatsapp || siteData.phone,
+      "السلام عليكم فنون، أود حجز معاينة مجانية في المدينة المنورة."
+    );
+  }
 
   const igFooter = $("#instagramFooter");
   if (igFooter) {
@@ -852,8 +909,12 @@ function updateContactLinks() {
 }
 
 function renderSite() {
-  const heroBgUrl = siteData.heroImage ? safeUrl(siteData.heroImage, placeholderHeroSvg) : placeholderHeroSvg;
+  const heroBgUrl = siteData.heroImage ? safeUrl(siteData.heroImage, "assets/hero-garden-1.webp") : "assets/hero-garden-1.webp";
   document.documentElement.style.setProperty("--hero-image", `url("${heroBgUrl}")`);
+  const firstHeroSlideImg = document.querySelector('.hero-slide[data-slide-index="0"] img');
+  if (firstHeroSlideImg && siteData.heroImage) {
+    firstHeroSlideImg.src = safeUrl(siteData.heroImage, "assets/hero-garden-1.webp");
+  }
   if ($("#heroTitle")) $("#heroTitle").textContent = siteData.heroTitle;
   if ($("#heroSubtitle")) $("#heroSubtitle").textContent = siteData.heroSubtitle;
   if ($("#contactText")) $("#contactText").textContent = siteData.contactText;
@@ -864,13 +925,23 @@ function renderSite() {
   updateContactLinks();
 
   if ($("#mainNav")) {
-    const visibleNav = siteData.nav.filter((item) => {
-      if (item.href === "#gallery") return (siteData.gallery || []).length > 0;
-      if (item.href === "#transformation") return (siteData.baProjects || []).length > 0;
-      if (item.href === "#videos") return (siteData.videos || []).length > 0;
-      if (item.href === "#articles") return (siteData.articles || []).length > 0;
-      return true;
-    });
+    const compactNavMap = {
+      "#home": "الرئيسية",
+      "#sections": "خدماتنا",
+      "#gallery": "أعمالنا",
+      "#transformation": "قبل وبعد",
+      "#contact": "تواصل معنا",
+    };
+    const visibleNav = siteData.nav
+      .filter((item) => {
+        if (item.href === "#videos" || item.href === "#articles" || item.href === "#transformation") return false;
+        if (item.href === "#gallery") return (siteData.gallery || []).length > 0 || (siteData.videos || []).length > 0;
+        return true;
+      })
+      .map((item) => ({
+        href: item.href,
+        label: compactNavMap[item.href] || item.label,
+      }));
     $("#mainNav").innerHTML = visibleNav
       .map((item) => `<a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`)
       .join("");
@@ -881,24 +952,39 @@ function renderSite() {
 
   if ($("#categoriesGrid")) {
     $("#categoriesGrid").innerHTML = siteData.categories
-      .map(
-        (category) => `
-          <article class="category-card reveal">
-            <div class="category-media ${category.image ? "" : "is-placeholder"}">
-              ${imageMarkup(category.image, category.title)}
-              ${category.image ? "" : `<span class="media-placeholder-label">${escapeHtml(category.title)}</span>`}
+      .map((category, idx) => {
+        const isEven = idx % 2 === 1;
+        const count = (siteData.gallery || []).filter((g) => g.categoryId === category.id).length;
+        const num = String(idx + 1).padStart(2, "0");
+        const fallbackImg = (siteData.gallery || []).find((g) => g.categoryId === category.id && g.image)?.image || "";
+        const coverSrc = category.image || fallbackImg;
+        return `
+          <article class="service-zigzag-row reveal ${isEven ? "is-even" : "is-odd"}">
+            <div class="service-zigzag-media">
+              <div class="service-offset-card ${isEven ? "is-gold" : "is-emerald"}" aria-hidden="true"></div>
+              <div class="service-media-frame ${coverSrc ? "" : "is-placeholder"}">
+                ${imageMarkup(coverSrc, category.title)}
+                ${coverSrc ? "" : `<span class="media-placeholder-label">${escapeHtml(category.title)}</span>`}
+                ${count > 0 ? `<span class="service-count-pill">${count} صورة</span>` : ""}
+              </div>
             </div>
-            <div class="category-body">
+            <div class="service-zigzag-body">
+              <span class="service-index-pill">${num}</span>
               <h3>${escapeHtml(category.title)}</h3>
               <p>${escapeHtml(category.description)}</p>
-              <div class="category-actions">
-                <a class="btn btn-primary category-call-btn" href="${telHref(siteData.phone || defaultData.phone)}" aria-label="اتصل بنا على ${escapeHtml(siteData.phone || defaultData.phone)}">اتصل</a>
-                <a class="btn btn-ghost category-work-link" href="#gallery" data-category-id="${escapeHtml(category.id)}">شاهد أعمال</a>
+              <div class="service-zigzag-actions">
+                <a class="btn btn-service-pill category-work-link" href="#gallery" data-category-id="${escapeHtml(category.id)}">
+                  <span>استعرض أعمال القسم</span>
+                  <span class="pill-arrow-circle" aria-hidden="true">‹</span>
+                </a>
+                <a class="service-call-link" href="${telHref(siteData.phone || defaultData.phone)}" aria-label="اتصل بنا على ${escapeHtml(siteData.phone || defaultData.phone)}">
+                  اتصل للاستفسار
+                </a>
               </div>
             </div>
           </article>
-        `
-      )
+        `;
+      })
       .join("");
   }
 
@@ -918,35 +1004,64 @@ function renderSite() {
       .join("");
   }
 
-  renderGallery();
+  renderPortfolioState();
   renderBaProjects();
-  renderVideos();
   renderArticles();
-
-  const reviewsSection = $("#reviews");
-  const reviewsTrack = $("#reviewsTrack");
-  if (reviewsSection && reviewsTrack) {
-    if (!siteData.reviews.length) {
-      reviewsSection.hidden = true;
-      reviewsTrack.innerHTML = "";
-    } else {
-      reviewsSection.hidden = false;
-      reviewsTrack.innerHTML = siteData.reviews
-        .map(
-          (review) => `
-            <article class="review-card reveal">
-              <p>“${escapeHtml(review.text)}”</p>
-              <strong>${escapeHtml(review.name)}</strong>
-            </article>
-          `
-        )
-        .join("");
-    }
-  }
+  renderReviewsDeck();
 
   renderDashboard();
   updateModeBadges();
   observeReveals();
+}
+
+function renderReviewsDeck() {
+  const reviewsSection = $("#reviews");
+  const reviewsTrack = $("#reviewsTrack");
+  const counterEl = $("#reviewsCounter");
+  const controls = $("#reviewsDeckControls");
+  if (!reviewsSection || !reviewsTrack) return;
+
+  const reviews = siteData.reviews || [];
+  if (!reviews.length) {
+    reviewsSection.hidden = true;
+    reviewsTrack.innerHTML = "";
+    return;
+  }
+
+  reviewsSection.hidden = false;
+  if (activeReviewIndex >= reviews.length) activeReviewIndex = 0;
+  if (activeReviewIndex < 0) activeReviewIndex = reviews.length - 1;
+
+  if (counterEl) counterEl.textContent = `${activeReviewIndex + 1} / ${reviews.length}`;
+  if (controls) controls.hidden = reviews.length <= 1;
+
+  const starsSvg = `<span class="deck-stars" aria-label="تقييم 5 من 5">★★★★★</span>`;
+  reviewsTrack.innerHTML = reviews
+    .map((review, idx) => {
+      const diff = (idx - activeReviewIndex + reviews.length) % reviews.length;
+      let stateClass = "is-hidden";
+      if (diff === 0) stateClass = "is-active";
+      else if (diff === 1 && reviews.length > 1) stateClass = "is-next";
+      else if (diff === 2 && reviews.length > 2) stateClass = "is-after";
+
+      return `
+        <article class="deck-review-card ${stateClass}" data-review-index="${idx}">
+          <div class="deck-card-top">
+            ${starsSvg}
+            <span class="deck-quote-mark" aria-hidden="true">“</span>
+          </div>
+          <p class="deck-review-text">${escapeHtml(review.text)}</p>
+          <div class="deck-card-footer">
+            <span class="deck-avatar" aria-hidden="true">${escapeHtml((review.name || "ع").trim().charAt(0))}</span>
+            <div>
+              <strong>${escapeHtml(review.name)}</strong>
+              <small>عميل فنون • المدينة المنورة</small>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
 }
 
 function estimateReadTime(text) {
@@ -957,21 +1072,162 @@ function estimateReadTime(text) {
   return `قراءة ${mins} دقائق`;
 }
 
+function getTreeEntries() {
+  const realArticles = siteData.articles || [];
+  return realArticles.length ? realArticles : builtInGardenTips;
+}
+
+function renderTreePreview(entry, idx, total) {
+  const preview = $("#treeLivePreview");
+  if (!preview || !entry) return;
+  const num = String(idx + 1).padStart(2, "0");
+  const hasImg = Boolean(entry.coverImage);
+  preview.innerHTML = `
+    <div class="tree-preview-media ${hasImg ? "" : "is-empty"}">
+      ${hasImg ? imageMarkup(entry.coverImage, entry.title) : `<span>🌿</span>`}
+    </div>
+    <div class="tree-preview-copy">
+      <div class="tree-preview-meta">
+        <span class="tree-preview-num">ورقة ${num} من ${total}</span>
+        <span class="tree-preview-time">${estimateReadTime(entry.content || entry.summary)}</span>
+      </div>
+      <h3>${escapeHtml(entry.title)}</h3>
+      <p>${escapeHtml(entry.summary || entry.content)}</p>
+    </div>
+    <button class="btn btn-gold btn-small tree-preview-btn" type="button" data-article-index="${idx}">
+      <span>اقرأ المقال كاملاً</span>
+      <span aria-hidden="true">‹</span>
+    </button>
+  `;
+}
+
+const CANOPY_PIN_COORDS = [
+  { left: 34, top: 24 },
+  { left: 63, top: 22 },
+  { left: 24, top: 40 },
+  { left: 49, top: 34 },
+  { left: 73, top: 39 },
+  { left: 37, top: 49 },
+  { left: 61, top: 48 },
+  { left: 47, top: 15 },
+  { left: 30, top: 30 },
+  { left: 69, top: 28 },
+];
+
+function renderDriftingLeaves() {
+  const host = $("#oliveDriftingLeaves");
+  if (!host || host.dataset.ready === "1") return;
+  host.dataset.ready = "1";
+  const configs = [
+    { left: 28, top: 22, dur: 9.2, delay: 0, scale: 0.9 },
+    { left: 44, top: 18, dur: 11.4, delay: 1.8, scale: 0.78 },
+    { left: 60, top: 24, dur: 10.1, delay: 3.1, scale: 0.85 },
+    { left: 36, top: 36, dur: 12.2, delay: 4.6, scale: 0.72 },
+    { left: 68, top: 32, dur: 9.8, delay: 2.3, scale: 0.8 },
+    { left: 52, top: 28, dur: 10.8, delay: 5.7, scale: 0.74 },
+  ];
+  host.innerHTML = configs
+    .map(
+      (c) => `
+        <span class="drifting-leaf" style="left:${c.left}%;top:${c.top}%;--dl-dur:${c.dur}s;--dl-delay:${c.delay}s;--dl-scale:${c.scale};">
+          <svg viewBox="0 0 28 16" width="22" height="12" fill="none">
+            <path d="M2 8 C8 1, 20 1, 26 8 C20 15, 8 15, 2 8 Z" fill="currentColor" opacity="0.88"/>
+            <path d="M3 8 L24 8" stroke="#f5da7d" stroke-width="0.9" opacity="0.6"/>
+          </svg>
+        </span>
+      `
+    )
+    .join("");
+}
+
 function renderArticles() {
   const section = $("#articles");
+  const treeStage = $("#botanicalTreeStage");
+  const treeLeaves = $("#botanicalTreeLeaves");
+  const leafTabs = $("#treeLeafTabs");
   const grid = $("#articlesGrid");
   const moreWrap = $("#articlesMoreWrap");
   const moreBtn = $("#toggleAllArticlesBtn");
   if (!section || !grid) return;
-  const articles = siteData.articles || [];
-  if (!articles.length) {
-    section.hidden = true;
-    grid.innerHTML = "";
+
+  const entries = getTreeEntries();
+  section.hidden = !entries.length;
+  if (!entries.length) return;
+
+  if (activeTreeLeafIndex >= entries.length) activeTreeLeafIndex = 0;
+
+  $$("[data-articles-mode]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.articlesMode === articlesViewMode);
+  });
+
+  if (articlesViewMode === "tree" && treeStage && treeLeaves) {
+    treeStage.hidden = false;
+    grid.hidden = true;
+    treeStage.classList.remove("fx-pane-enter");
+    void treeStage.offsetWidth;
+    treeStage.classList.add("fx-pane-enter");
     if (moreWrap) moreWrap.hidden = true;
+    renderDriftingLeaves();
+
+    const maxTreeItems = Math.min(entries.length, CANOPY_PIN_COORDS.length);
+    const treeEntries = entries.slice(0, maxTreeItems);
+
+    treeLeaves.innerHTML = treeEntries
+      .map((a, idx) => {
+        const coord = CANOPY_PIN_COORDS[idx] || { left: 50, top: 32 };
+        const isActive = idx === activeTreeLeafIndex;
+        const num = String(idx + 1).padStart(2, "0");
+        return `
+          <button
+            class="canopy-leaf-pin ${isActive ? "is-active" : ""}"
+            type="button"
+            data-tree-leaf-index="${idx}"
+            data-article-index="${idx}"
+            style="left:${coord.left}%;top:${coord.top}%;--pin-delay:${(idx * 0.35).toFixed(2)}s;"
+            aria-label="${escapeHtml(a.title)}"
+          >
+            <span class="pin-leaf-badge">
+              <span class="pin-num">${num}</span>
+            </span>
+            <span class="pin-tooltip">${escapeHtml(a.title)}</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    if (leafTabs) {
+      leafTabs.innerHTML = treeEntries
+        .map((a, idx) => {
+          const isActive = idx === activeTreeLeafIndex;
+          const num = String(idx + 1).padStart(2, "0");
+          const shortTitle = a.title.length > 26 ? `${a.title.slice(0, 26).trim()}…` : a.title;
+          return `
+            <button
+              class="olive-tab-chip ${isActive ? "is-active" : ""}"
+              type="button"
+              role="tab"
+              aria-selected="${isActive ? "true" : "false"}"
+              data-tree-tab-index="${idx}"
+            >
+              <b>${num}</b>
+              <span>${escapeHtml(shortTitle)}</span>
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    renderTreePreview(treeEntries[activeTreeLeafIndex] || treeEntries[0], activeTreeLeafIndex, treeEntries.length);
     return;
   }
-  section.hidden = false;
-  const visible = showAllArticles ? articles : articles.slice(0, ARTICLES_INITIAL_COUNT);
+
+  /* Grid view mode */
+  if (treeStage) treeStage.hidden = true;
+  grid.hidden = false;
+  grid.classList.remove("fx-pane-enter");
+  void grid.offsetWidth;
+  grid.classList.add("fx-pane-enter");
+  const visible = showAllArticles ? entries : entries.slice(0, ARTICLES_INITIAL_COUNT);
   grid.innerHTML = visible
     .map(
       (a, idx) => `
@@ -991,16 +1247,17 @@ function renderArticles() {
     .join("");
 
   if (moreWrap && moreBtn) {
-    const hasMore = articles.length > ARTICLES_INITIAL_COUNT;
+    const hasMore = entries.length > ARTICLES_INITIAL_COUNT;
     moreWrap.hidden = !hasMore;
     moreBtn.textContent = showAllArticles
       ? "عرض أقل"
-      : `عرض جميع المقالات (${articles.length})`;
+      : `عرض جميع المقالات (${entries.length})`;
   }
 }
 
 function openArticleModal(index) {
-  const article = siteData.articles?.[index];
+  const entries = getTreeEntries();
+  const article = entries?.[index];
   const modal = $("#articleModal");
   if (!article || !modal) return;
   const coverWrap = $("#articleModalCoverWrap");
@@ -1082,22 +1339,75 @@ function renderBaProjects() {
   if (afterImg) afterImg.src = safeUrl(activeProj.afterImage || placeholderCardSvg, placeholderCardSvg);
 }
 
+function switchPortfolioTab(tabName) {
+  const hasPhotos = (siteData.gallery || []).length > 0;
+  const hasVideos = (siteData.videos || []).length > 0;
+  if (tabName === "photos" && !hasPhotos && hasVideos) tabName = "videos";
+  if (tabName === "videos" && !hasVideos && hasPhotos) tabName = "photos";
+  activePortfolioTab = tabName;
+
+  $$("[data-portfolio-tab]").forEach((btn) => {
+    const active = btn.dataset.portfolioTab === tabName;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+
+  const photosPanel = $("#gallery");
+  const videosPanel = $("#videos");
+  if (photosPanel) {
+    photosPanel.hidden = tabName !== "photos";
+    photosPanel.classList.toggle("is-active", tabName === "photos");
+    if (tabName === "photos") {
+      photosPanel.classList.remove("fx-pane-enter");
+      void photosPanel.offsetWidth;
+      photosPanel.classList.add("fx-pane-enter");
+    }
+  }
+  if (videosPanel) {
+    videosPanel.hidden = tabName !== "videos";
+    videosPanel.classList.toggle("is-active", tabName === "videos");
+    if (tabName === "videos") {
+      videosPanel.classList.remove("fx-pane-enter");
+      void videosPanel.offsetWidth;
+      videosPanel.classList.add("fx-pane-enter");
+    }
+  }
+  observeReveals();
+}
+
+function renderPortfolioState() {
+  const portfolioSection = $("#portfolio");
+  const hasPhotos = (siteData.gallery || []).length > 0;
+  const hasVideos = (siteData.videos || []).length > 0;
+
+  if ($("#photoTotalBadge")) $("#photoTotalBadge").textContent = String((siteData.gallery || []).length);
+  if ($("#videoTotalBadge")) $("#videoTotalBadge").textContent = String((siteData.videos || []).length);
+
+  if (portfolioSection) {
+    portfolioSection.hidden = !hasPhotos && !hasVideos;
+  }
+
+  renderGallery();
+  renderVideos();
+  switchPortfolioTab(activePortfolioTab);
+}
+
 function renderVideos() {
-  const section = $("#videos");
   const videoGrid = $("#videoGrid");
+  const moreWrap = $("#videoMoreWrap");
+  const moreBtn = $("#toggleAllVideosBtn");
   if (!videoGrid) return;
   const videos = siteData.videos || [];
 
   if (!videos.length) {
-    if (section) section.hidden = true;
-    videoGrid.innerHTML = "";
+    videoGrid.innerHTML = `<div class="media-empty-state is-visible"><h3>سيتم إضافة مقاطع الفيديو قريباً</h3><p>يمكنك استعراض ألبومات الصور أو التواصل معنا عبر الواتساب لمشاهدة آخر المشاريع.</p></div>`;
+    if (moreWrap) moreWrap.hidden = true;
     return;
   }
 
-  if (section) section.hidden = false;
-
+  const visibleVideos = showAllVideos ? videos : videos.slice(0, VIDEOS_INITIAL_COUNT);
   videoGrid.classList.remove("is-empty");
-  videoGrid.innerHTML = videos
+  videoGrid.innerHTML = visibleVideos
     .map((v, idx) => {
       const embedUrl = getYouTubeEmbedUrl(v.url);
       const hasPlayable = Boolean(v.videoFile || embedUrl);
@@ -1105,29 +1415,36 @@ function renderVideos() {
       const thumbMarkup = v.image
         ? imageMarkup(v.image, v.title)
         : v.videoFile
-        ? `<video class="video-poster-preview" src="${escapeHtml(safeUrl(v.videoFile))}#t=0.5" muted playsinline preload="metadata"></video>`
-        : imageMarkup("", v.title);
+          ? `<video class="video-poster-preview" src="${escapeHtml(safeUrl(v.videoFile))}#t=0.5" muted playsinline preload="metadata"></video>`
+          : `<img src="assets/hero-garden-1.jpg" alt="${escapeHtml(v.title)}" loading="lazy" />`;
 
       return `
-        <article class="video-card reveal ${isVertical ? "is-vertical" : "is-horizontal"} ${hasPlayable ? "is-playable" : ""}" data-video-index="${idx}">
+        <article class="video-card bento-video-card reveal ${isVertical ? "is-vertical" : "is-horizontal"} ${hasPlayable ? "is-playable" : ""}" data-video-index="${idx}">
           <div class="video-media-frame">
             ${thumbMarkup}
-            <span class="video-orientation-pill">${isVertical ? "ريلز 9:16" : "فيديو 16:9"}</span>
-            ${
-              hasPlayable
-                ? `<button class="video-play-btn" type="button" data-video-index="${idx}" aria-label="تشغيل الفيديو">
-                     <span class="play-icon-shape">▶</span>
+            <span class="video-count-badge">${isVertical ? "ريلز" : "فيديو"}</span>
+            ${hasPlayable
+          ? `<button class="video-play-btn video-play-halo" type="button" data-video-index="${idx}" aria-label="تشغيل ${escapeHtml(v.title)}">
+                     <span class="play-icon-shape" aria-hidden="true">▶</span>
                    </button>`
-                : ""
-            }
-          </div>
-          <div class="video-info">
-            <h3>${escapeHtml(v.title)}</h3>
+          : ""
+        }
+            <div class="video-overlay-caption">
+              <h3>${escapeHtml(v.title)}</h3>
+            </div>
           </div>
         </article>
       `;
     })
     .join("");
+
+  if (moreWrap && moreBtn) {
+    const hasMore = videos.length > VIDEOS_INITIAL_COUNT;
+    moreWrap.hidden = !hasMore;
+    moreBtn.textContent = showAllVideos
+      ? "إظهار عدد أقل"
+      : `عرض جميع المقاطع (${videos.length})`;
+  }
 }
 
 function getFilteredGallery() {
@@ -1137,10 +1454,55 @@ function getFilteredGallery() {
     .filter((item) => activeGalleryCategory === "all" || item.categoryId === activeGalleryCategory);
 }
 
+function getGalleryAlbums() {
+  const buckets = new Map();
+  siteData.gallery.forEach((item, originalIndex) => {
+    const catId = item.categoryId || "other";
+    if (!buckets.has(catId)) buckets.set(catId, []);
+    buckets.get(catId).push({ ...item, originalIndex });
+  });
+
+  const albums = [];
+  siteData.categories.forEach((cat) => {
+    const items = buckets.get(cat.id);
+    if (items && items.length) {
+      albums.push({
+        id: cat.id,
+        title: cat.title,
+        cover: items[0].image || cat.image || "",
+        count: items.length,
+        items,
+      });
+      buckets.delete(cat.id);
+    }
+  });
+
+  buckets.forEach((items, catId) => {
+    albums.push({
+      id: catId,
+      title: getCategoryTitle(catId),
+      cover: items[0]?.image || "",
+      count: items.length,
+      items,
+    });
+  });
+
+  return albums;
+}
+
 function renderGallery() {
   const filters = [{ id: "all", title: "كل الأعمال" }, ...siteData.categories];
-  if ($("#galleryFilters")) {
-    $("#galleryFilters").innerHTML = filters
+  const filtersEl = $("#galleryFilters");
+  const albumsEl = $("#galleryAlbums");
+  const thumbs = $("#galleryThumbs");
+
+  $$("[data-gallery-mode]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.galleryMode === galleryViewMode);
+  });
+
+  if (filtersEl) {
+    filtersEl.hidden = galleryViewMode !== "all";
+    filtersEl.innerHTML = filters
       .map(
         (filter) => `
           <button class="gallery-filter ${filter.id === activeGalleryCategory ? "is-active" : ""}" type="button" data-category-id="${escapeHtml(filter.id)}">
@@ -1151,51 +1513,60 @@ function renderGallery() {
       .join("");
   }
 
-  const section = $("#gallery");
-  const gallery = getFilteredGallery();
-  const stage3d = $("#gallery3d");
-  const thumbs = $("#galleryThumbs");
-
   if (!siteData.gallery.length) {
-    if (section) section.hidden = true;
-    if (stage3d) stage3d.innerHTML = "";
+    if (albumsEl) albumsEl.innerHTML = `<div class="media-empty-state is-visible"><h3>سيتم إضافة ألبومات الصور قريباً</h3><p>تواصل معنا عبر الواتساب لمشاهدة أحدث نماذجنا المنفذة.</p></div>`;
     if (thumbs) thumbs.innerHTML = "";
     return;
   }
-  if (section) section.hidden = false;
 
-  if (!gallery.length) {
-    if (stage3d) {
-      stage3d.style.display = "none";
-      stage3d.innerHTML = "";
+  if (galleryViewMode === "albums") {
+    if (albumsEl) {
+      albumsEl.hidden = false;
+      const albums = getGalleryAlbums();
+      albumsEl.innerHTML = albums
+        .map((album, idx) => {
+          const isFeatured = idx === 0;
+          return `
+            <button class="bento-album-card ${isFeatured ? "is-featured" : ""}" type="button" data-album-id="${escapeHtml(album.id)}" aria-label="فتح ألبوم ${escapeHtml(album.title)} (${album.count} صور)">
+              ${imageMarkup(album.cover, album.title)}
+              <span class="bento-count-badge">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <b>${album.count}</b>
+              </span>
+              <span class="bento-album-overlay">
+                <span class="bento-album-text">
+                  <strong>${escapeHtml(album.title)}</strong>
+                  <i class="bento-gold-bar" aria-hidden="true"></i>
+                </span>
+                <span class="bento-open-cue">
+                  ${isFeatured ? `<em>افتح الألبوم</em>` : ""}
+                  <span class="bento-arrow-circle" aria-hidden="true">‹</span>
+                </span>
+              </span>
+            </button>
+          `;
+        })
+        .join("");
     }
-    if (thumbs) {
+    if (thumbs) thumbs.hidden = true;
+    return;
+  }
+
+  /* Browse all photos mode */
+  if (albumsEl) albumsEl.hidden = true;
+  if (thumbs) {
+    thumbs.hidden = false;
+    const gallery = getFilteredGallery();
+    if (!gallery.length) {
       const catTitle = getCategoryTitle(activeGalleryCategory);
       const waEmpty = whatsappHref(
         siteData.whatsapp || siteData.phone || defaultData.whatsapp,
         `السلام عليكم، أود مشاهدة نماذج وأعمال ${catTitle} في المدينة المنورة.`
       );
       thumbs.innerHTML = `<div class="media-empty-state is-visible"><h3>لا توجد صور في ${escapeHtml(catTitle)} حالياً</h3><p>سيتم إضافة صور هذا القسم قريباً، ويمكنك طلب نماذج مباشرة عبر الواتساب الآن.</p><a class="btn btn-primary btn-small" href="${waEmpty}" target="_blank" rel="noreferrer">اطلب نماذج عبر الواتساب</a></div>`;
+      return;
     }
-    return;
-  }
 
-  if (stage3d) {
-    const carouselItems = gallery.slice(0, 5);
-    const step = 24 / Math.max(1, carouselItems.length);
-    stage3d.style.display = carouselItems.length >= 2 ? "" : "none";
-    stage3d.innerHTML = carouselItems
-      .map(
-        (item, index) => `
-          <button class="gallery-card" type="button" data-gallery-index="${item.originalIndex}" data-title="${escapeHtml(item.title)}" style="--delay: ${(-index * step).toFixed(2)}s">
-            ${imageMarkup(item.image, item.title)}
-          </button>
-        `
-      )
-      .join("");
-  }
-
-  if (thumbs) {
     thumbs.innerHTML = gallery
       .map(
         (item) => `
@@ -1362,8 +1733,8 @@ function renderDashboard() {
 
     galleryMgr.innerHTML = items.length
       ? items
-          .map(
-            ({ item, idx }) => `
+        .map(
+          ({ item, idx }) => `
               <article class="v-card dash-item" data-type="gallery" data-index="${idx}">
                 <div class="v-card-media">
                   ${imageMarkup(item.image, item.title)}
@@ -1387,8 +1758,8 @@ function renderDashboard() {
                 </div>
               </article>
             `
-          )
-          .join("")
+        )
+        .join("")
       : `<div class="inquiry-empty full-grid-empty">لا توجد صور في هذا القسم — اضغط «＋ رفع صور جديدة» بالأعلى لإضافة أول صورة.</div>`;
   }
 
@@ -1428,8 +1799,8 @@ function renderDashboard() {
   if (baMgr) {
     baMgr.innerHTML = siteData.baProjects.length
       ? siteData.baProjects
-          .map(
-            (item, idx) => `
+        .map(
+          (item, idx) => `
               <article class="ba-edit-card dash-item" data-type="baProject" data-index="${idx}">
                 <div class="ba-edit-header">
                   <input class="inline-input" type="text" value="${escapeHtml(item.title)}" data-inline-field="title" placeholder="اسم المشروع (مثال: حوش حي العوالي)" aria-label="اسم المشروع" />
@@ -1459,8 +1830,8 @@ function renderDashboard() {
                 </div>
               </article>
             `
-          )
-          .join("")
+        )
+        .join("")
       : `<div class="inquiry-empty full-grid-empty">لا توجد مشاريع قبل وبعد حالياً — استخدم المربعين بالأعلى لإضافة أول مشروع.</div>`;
   }
 
@@ -1469,17 +1840,16 @@ function renderDashboard() {
   if (videoMgr) {
     videoMgr.innerHTML = siteData.videos.length
       ? siteData.videos
-          .map(
-            (item, idx) => `
+        .map(
+          (item, idx) => `
               <article class="v-card dash-item" data-type="video" data-index="${idx}">
                 <div class="v-card-media ${item.image ? "" : "is-empty-media"}">
-                  ${
-                    item.image
-                      ? imageMarkup(item.image, item.title)
-                      : item.videoFile
-                      ? `<video class="video-poster-preview" src="${escapeHtml(safeUrl(item.videoFile))}#t=0.5" muted playsinline preload="metadata"></video>`
-                      : `<span class="empty-media-label">🎬 فيديو</span>`
-                  }
+                  ${item.image
+              ? imageMarkup(item.image, item.title)
+              : item.videoFile
+                ? `<video class="video-poster-preview" src="${escapeHtml(safeUrl(item.videoFile))}#t=0.5" muted playsinline preload="metadata"></video>`
+                : `<span class="empty-media-label">🎬 فيديو</span>`
+            }
                   <span class="v-type-pill">${item.orientation === "vertical" ? "ريلز 9:16" : "فيديو 16:9"}</span>
                   <label class="quick-photo-btn">
                     📷 تغيير الغلاف
@@ -1500,8 +1870,8 @@ function renderDashboard() {
                 </div>
               </article>
             `
-          )
-          .join("")
+        )
+        .join("")
       : `<div class="inquiry-empty full-grid-empty">لا توجد فيديوهات حالياً — اضغط «＋ فيديو جديد» بالأعلى.</div>`;
   }
 
@@ -1510,8 +1880,8 @@ function renderDashboard() {
   if (reviewMgr) {
     reviewMgr.innerHTML = siteData.reviews.length
       ? siteData.reviews
-          .map(
-            (item, idx) => `
+        .map(
+          (item, idx) => `
               <div class="inline-edit-item dash-item" data-type="review" data-index="${idx}">
                 <div class="inline-edit-fields">
                   <input class="inline-input" type="text" value="${escapeHtml(item.name)}" data-inline-field="name" placeholder="اسم العميل والحي" aria-label="اسم العميل" />
@@ -1524,8 +1894,8 @@ function renderDashboard() {
                 </div>
               </div>
             `
-          )
-          .join("")
+        )
+        .join("")
       : `<div class="inquiry-empty">لا توجد آراء عملاء حالياً — أضف أول رأي من النموذج بالأعلى.</div>`;
   }
 
@@ -1559,8 +1929,8 @@ function renderDashboard() {
   if (articlesMgr) {
     articlesMgr.innerHTML = siteData.articles?.length
       ? siteData.articles
-          .map(
-            (item, idx) => `
+        .map(
+          (item, idx) => `
               <article class="article-dash-card dash-item" data-type="article" data-index="${idx}">
                 <div class="v-card-media ${item.coverImage ? "" : "is-empty-media"}">
                   ${item.coverImage ? imageMarkup(item.coverImage, item.title) : `<span class="empty-media-label">📰 بدون صورة</span>`}
@@ -1583,8 +1953,8 @@ function renderDashboard() {
                 </div>
               </article>
             `
-          )
-          .join("")
+        )
+        .join("")
       : `<div class="inquiry-empty">لا توجد مقالات حالياً — اكتب أول مقال بالأعلى واضغط «نشر وحفظ المقال».</div>`;
   }
 
@@ -1621,20 +1991,61 @@ function closeAdminLogin() {
   $("#adminLogin").setAttribute("aria-hidden", "true");
 }
 
-function openLightbox(galleryIndex) {
-  lightboxItems = getFilteredGallery();
+function openLightbox(galleryIndex, customItems = null) {
+  lightboxItems = Array.isArray(customItems) && customItems.length ? customItems : getFilteredGallery();
   lightboxPosition = Math.max(
     0,
     lightboxItems.findIndex((item) => item.originalIndex === galleryIndex)
   );
+  renderLightboxFilmstrip();
   updateLightbox();
-  $("#lightbox").classList.add("is-open");
-  $("#lightbox").setAttribute("aria-hidden", "false");
+  const lb = $("#lightbox");
+  if (!lb) return;
+  lb.classList.add("is-open");
+  lb.setAttribute("aria-hidden", "false");
+  document.documentElement.classList.add("lb-open-lock");
+  if (!lightboxHistoryPushed && window.history?.pushState) {
+    window.history.pushState({ fononLightbox: true }, "");
+    lightboxHistoryPushed = true;
+  }
 }
 
-function closeLightbox() {
-  $("#lightbox").classList.remove("is-open");
-  $("#lightbox").setAttribute("aria-hidden", "true");
+function closeLightbox(fromPopState = false) {
+  const isPop = fromPopState === true;
+  const lb = $("#lightbox");
+  if (!lb) return;
+  const wasOpen = lb.classList.contains("is-open");
+  lb.classList.remove("is-open");
+  lb.setAttribute("aria-hidden", "true");
+  document.documentElement.classList.remove("lb-open-lock");
+  if (wasOpen && lightboxHistoryPushed && !isPop) {
+    lightboxHistoryPushed = false;
+    try {
+      if (window.history.state?.fononLightbox) window.history.back();
+    } catch { }
+  } else if (isPop) {
+    lightboxHistoryPushed = false;
+  }
+}
+
+function renderLightboxFilmstrip() {
+  const strip = $("#lightboxFilmstrip");
+  if (!strip) return;
+  if (lightboxItems.length <= 1) {
+    strip.innerHTML = "";
+    strip.hidden = true;
+    return;
+  }
+  strip.hidden = false;
+  strip.innerHTML = lightboxItems
+    .map(
+      (item, idx) => `
+        <button class="filmstrip-thumb ${idx === lightboxPosition ? "is-active" : ""}" type="button" data-film-pos="${idx}" aria-label="${escapeHtml(item.title)}">
+          ${imageMarkup(item.image, item.title)}
+        </button>
+      `
+    )
+    .join("");
 }
 
 function updateLightbox() {
@@ -1645,6 +2056,8 @@ function updateLightbox() {
   $("#lightboxImage").alt = item.title;
   $("#lightboxTitle").textContent = item.title;
   $("#lightboxCategory").textContent = catTitle;
+  const counterEl = $("#lightboxCounter");
+  if (counterEl) counterEl.textContent = `${lightboxPosition + 1} / ${lightboxItems.length}`;
   const orderBtn = $("#lightboxOrderBtn");
   if (orderBtn) {
     orderBtn.href = whatsappHref(
@@ -1652,6 +2065,11 @@ function updateLightbox() {
       `السلام عليكم، أعجبني تصميم «${item.title}» من قسم «${catTitle}» وأود الاستفسار وتنفيذ تصميم مشابه في المدينة المنورة.`
     );
   }
+  $$(".filmstrip-thumb").forEach((el, idx) => {
+    const active = idx === lightboxPosition;
+    el.classList.toggle("is-active", active);
+    if (active) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  });
 }
 
 function moveLightbox(direction) {
@@ -2826,20 +3244,90 @@ function bindEvents() {
       trackAdsConversion("whatsapp");
     }
 
+    if (!event.target.closest("#topbar")) {
+      $("#mainNav")?.classList.remove("is-open");
+    }
+
     const categoryWorkLink = event.target.closest(".category-work-link");
     if (categoryWorkLink) {
       event.preventDefault();
-      activeGalleryCategory = categoryWorkLink.dataset.categoryId || "all";
-      renderGallery();
-      const gallerySection = $("#gallery");
-      if (gallerySection && !gallerySection.hidden) {
-        const topbarHeight = $(".topbar")?.offsetHeight || 80;
-        const targetTop = gallerySection.getBoundingClientRect().top + window.pageYOffset - topbarHeight - 16;
-        window.scrollTo({ top: targetTop, behavior: "smooth" });
+      const catId = categoryWorkLink.dataset.categoryId || "all";
+      const catItems = (siteData.gallery || [])
+        .map((item, originalIndex) => ({ ...item, originalIndex }))
+        .filter((item) => catId === "all" || item.categoryId === catId);
+      if (catItems.length) {
+        switchPortfolioTab("photos");
+        openLightbox(catItems[0].originalIndex, catItems);
       } else {
-        showToast("سيتم إضافة صور هذا القسم قريباً", "info");
+        activeGalleryCategory = catId;
+        galleryViewMode = "all";
+        switchPortfolioTab("photos");
+        renderGallery();
+        const portfolioSection = $("#portfolio");
+        if (portfolioSection && !portfolioSection.hidden) {
+          const topbarHeight = $(".topbar")?.offsetHeight || 80;
+          const targetTop = portfolioSection.getBoundingClientRect().top + window.pageYOffset - topbarHeight - 16;
+          window.scrollTo({ top: targetTop, behavior: "smooth" });
+        } else {
+          showToast("سيتم إضافة صور هذا القسم قريباً", "info");
+        }
       }
       $("#mainNav")?.classList.remove("is-open");
+      return;
+    }
+
+    const portfolioTabBtn = event.target.closest("[data-portfolio-tab]");
+    if (portfolioTabBtn) {
+      switchPortfolioTab(portfolioTabBtn.dataset.portfolioTab);
+      return;
+    }
+
+    const galleryModeBtn = event.target.closest("[data-gallery-mode]");
+    if (galleryModeBtn) {
+      galleryViewMode = galleryModeBtn.dataset.galleryMode;
+      renderGallery();
+      observeReveals();
+      return;
+    }
+
+    const albumCard = event.target.closest(".bento-album-card");
+    if (albumCard) {
+      const catId = albumCard.dataset.albumId;
+      const albumItems = (siteData.gallery || [])
+        .map((item, originalIndex) => ({ ...item, originalIndex }))
+        .filter((item) => (item.categoryId || "other") === catId);
+      if (albumItems.length) {
+        openLightbox(albumItems[0].originalIndex, albumItems);
+      }
+      return;
+    }
+
+    const filmThumb = event.target.closest(".filmstrip-thumb");
+    if (filmThumb) {
+      const pos = Number(filmThumb.dataset.filmPos);
+      if (!Number.isNaN(pos) && pos >= 0 && pos < lightboxItems.length) {
+        lightboxPosition = pos;
+        updateLightbox();
+      }
+      return;
+    }
+
+    if (event.target.closest("#toggleAllVideosBtn")) {
+      showAllVideos = !showAllVideos;
+      renderVideos();
+      observeReveals();
+      return;
+    }
+
+    if (event.target.closest("#reviewsNextBtn")) {
+      activeReviewIndex += 1;
+      renderReviewsDeck();
+      return;
+    }
+
+    if (event.target.closest("#reviewsPrevBtn")) {
+      activeReviewIndex -= 1;
+      renderReviewsDeck();
       return;
     }
 
@@ -2847,6 +3335,18 @@ function bindEvents() {
     if (link) {
       const href = link.getAttribute("href");
       if (href && href !== "#") {
+        if (href === "#gallery" || href === "#videos") {
+          const portfolioSection = $("#portfolio");
+          if (portfolioSection && !portfolioSection.hidden) {
+            event.preventDefault();
+            switchPortfolioTab(href === "#videos" ? "videos" : "photos");
+            const topbarHeight = $(".topbar")?.offsetHeight || 80;
+            const targetTop = portfolioSection.getBoundingClientRect().top + window.pageYOffset - topbarHeight - 16;
+            window.scrollTo({ top: targetTop, behavior: "smooth" });
+            $("#mainNav")?.classList.remove("is-open");
+            return;
+          }
+        }
         const target = document.querySelector(href);
         if (target && !target.hidden) {
           event.preventDefault();
@@ -2878,9 +3378,46 @@ function bindEvents() {
       return;
     }
 
-    const articleCard = event.target.closest(".article-card");
+    const treeTabBtn = event.target.closest("[data-tree-tab-index]");
+    if (treeTabBtn) {
+      const idx = Number(treeTabBtn.dataset.treeTabIndex);
+      const entries = getTreeEntries().slice(0, CANOPY_PIN_COORDS.length);
+      if (!Number.isNaN(idx) && entries[idx]) {
+        activeTreeLeafIndex = idx;
+        $$(".canopy-leaf-pin").forEach((n, i) => n.classList.toggle("is-active", i === idx));
+        $$(".olive-tab-chip").forEach((n, i) => {
+          n.classList.toggle("is-active", i === idx);
+          n.setAttribute("aria-selected", i === idx ? "true" : "false");
+        });
+        renderTreePreview(entries[idx], idx, entries.length);
+      }
+      return;
+    }
+
+    const articleCard = event.target.closest(".article-card, .canopy-leaf-pin, .tree-preview-btn");
     if (articleCard) {
-      openArticleModal(Number(articleCard.dataset.articleIndex));
+      const idx = Number(articleCard.dataset.articleIndex);
+      if (articleCard.classList.contains("canopy-leaf-pin") && window.matchMedia("(max-width: 760px)").matches && activeTreeLeafIndex !== idx) {
+        const entries = getTreeEntries().slice(0, CANOPY_PIN_COORDS.length);
+        activeTreeLeafIndex = idx;
+        $$(".canopy-leaf-pin").forEach((n, i) => n.classList.toggle("is-active", i === idx));
+        $$(".olive-tab-chip").forEach((n, i) => {
+          n.classList.toggle("is-active", i === idx);
+          n.setAttribute("aria-selected", i === idx ? "true" : "false");
+          if (i === idx) n.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        });
+        if (entries[idx]) renderTreePreview(entries[idx], idx, entries.length);
+        return;
+      }
+      openArticleModal(idx);
+      return;
+    }
+
+    const articlesModeBtn = event.target.closest("[data-articles-mode]");
+    if (articlesModeBtn) {
+      articlesViewMode = articlesModeBtn.dataset.articlesMode;
+      renderArticles();
+      observeReveals();
       return;
     }
 
@@ -3214,7 +3751,7 @@ function initVideoModalEngine() {
       iframe.src = "";
       player.hidden = false;
       player.src = videoData.videoFile;
-      player.play().catch(() => {});
+      player.play().catch(() => { });
     } else if (embedUrl && iframe) {
       if (player) {
         player.pause();
@@ -3269,19 +3806,607 @@ function initFloatingActionBarEngine() {
   window.addEventListener("scroll", () => bar.classList.toggle("is-visible", window.scrollY > 300));
 }
 
+function initPreloaderEngine() {
+  const preloader = $("#fononPreloader");
+  if (!preloader) return;
+
+  const titleEl = $("#preloaderTitle");
+  const percentEl = $("#preloaderPercent");
+  const barEl = $("#preloaderBarFill");
+  const phraseEl = $("#preloaderPhrase");
+
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem("fonon_intro_seen") === "1";
+  } catch { }
+
+  const minDuration = reduced ? 200 : seen ? 480 : 1850;
+  const phrases = [
+    { at: 0, text: "نرسم ملامح مساحتك…" },
+    { at: 26, text: "نختار خامات تتحمل حرارة المدينة…" },
+    { at: 54, text: "ننسّق الظل والخضرة والمياه…" },
+    { at: 80, text: "نضع اللمسات الأخيرة…" },
+  ];
+  let lastPhraseIdx = 0;
+  let loaded = document.readyState === "complete";
+  let finished = false;
+  const startTime = performance.now();
+
+  document.documentElement.classList.add("preloader-lock");
+
+  window.addEventListener("load", () => {
+    loaded = true;
+  }, { once: true });
+
+  function updateUI(pct) {
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    if (percentEl) percentEl.textContent = `${clamped}%`;
+    if (titleEl) titleEl.style.setProperty("--p", `${clamped}%`);
+    if (barEl) barEl.style.width = `${clamped}%`;
+
+    if (clamped < 100 && phraseEl) {
+      let nextIdx = 0;
+      phrases.forEach((p, i) => {
+        if (clamped >= p.at) nextIdx = i;
+      });
+      if (nextIdx !== lastPhraseIdx) {
+        lastPhraseIdx = nextIdx;
+        phraseEl.classList.add("is-swapping");
+        window.setTimeout(() => {
+          phraseEl.textContent = phrases[nextIdx].text;
+          phraseEl.classList.remove("is-swapping");
+        }, 160);
+      }
+    }
+  }
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    updateUI(100);
+    if (phraseEl) phraseEl.textContent = "مرحباً بك في فنون";
+    try {
+      sessionStorage.setItem("fonon_intro_seen", "1");
+    } catch { }
+    window.setTimeout(() => {
+      preloader.classList.add("is-done");
+      document.documentElement.classList.remove("preloader-lock");
+      window.setTimeout(() => preloader.remove(), 900);
+    }, reduced ? 80 : 380);
+  }
+
+  function tick(now) {
+    if (finished) return;
+    const elapsed = now - startTime;
+    const crawl = 92 * (1 - Math.exp(-elapsed / 1200));
+    const timeReady = elapsed >= minDuration;
+    if ((loaded && timeReady) || elapsed >= 5200) {
+      finish();
+      return;
+    }
+    updateUI(Math.min(96, crawl));
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+function initScrollProgressEngine() {
+  const bar = $("#scrollProgressBar span");
+  const topBtn = $("#barTopBtn");
+  const update = () => {
+    const doc = document.documentElement;
+    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+    if (bar) bar.style.width = `${pct.toFixed(2)}%`;
+    if (topBtn) topBtn.style.setProperty("--scroll-pct", `${pct.toFixed(1)}%`);
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update, { passive: true });
+  update();
+}
+
+function initHeroCinemaSlider() {
+  const slides = $$(".hero-slide");
+  const dots = $$(".hero-dot");
+  const nextBtn = $("#heroSlideNext");
+  const hero = $("#home");
+  if (slides.length < 2) return;
+
+  let current = 0;
+  let timer = null;
+
+  function showSlide(index) {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle("is-active", i === current));
+    dots.forEach((d, i) => d.classList.toggle("is-active", i === current));
+  }
+
+  function startAuto() {
+    stopAuto();
+    timer = window.setInterval(() => showSlide(current + 1), 6500);
+  }
+
+  function stopAuto() {
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  nextBtn?.addEventListener("click", () => {
+    showSlide(current + 1);
+    startAuto();
+  });
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      showSlide(Number(dot.dataset.slideTo || 0));
+      startAuto();
+    });
+  });
+
+  hero?.addEventListener("mouseenter", stopAuto);
+  hero?.addEventListener("mouseleave", startAuto);
+
+  let touchX = 0;
+  hero?.addEventListener("touchstart", (e) => {
+    touchX = e.changedTouches?.[0]?.screenX || 0;
+  }, { passive: true });
+  hero?.addEventListener("touchend", (e) => {
+    const dx = (e.changedTouches?.[0]?.screenX || 0) - touchX;
+    if (Math.abs(dx) > 55) {
+      showSlide(dx > 0 ? current - 1 : current + 1);
+      startAuto();
+    }
+  }, { passive: true });
+
+  startAuto();
+}
+
+function initButtonRippleEngine() {
+  document.addEventListener("pointerdown", (e) => {
+    const target = e.target.closest(
+      ".btn, .btn-service-pill, .btn-gold, .btn-outline-green, .btn-outline-light, .portfolio-tab, .view-chip, .gallery-filter, .deck-nav-btn, .hero-slide-btn, .bar-btn, .hero-mini-social"
+    );
+    if (!target) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    const rect = target.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 1.45;
+    const ripple = document.createElement("span");
+    ripple.className = "fx-ripple";
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
+    ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+    ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+    target.appendChild(ripple);
+    window.setTimeout(() => ripple.remove(), 650);
+  }, { passive: true });
+}
+
+function initStatsCounterEngine() {
+  const items = $$(".counter-item strong");
+  if (!items.length || !("IntersectionObserver" in window)) return;
+
+  const animate = (el) => {
+    if (el.dataset.counted === "1") return;
+    el.dataset.counted = "1";
+    const raw = el.textContent.trim();
+    const match = raw.match(/^([^0-9]*)([0-9]+)([^0-9]*)$/);
+    if (!match) return;
+    const prefix = match[1];
+    const target = Number(match[2]);
+    const suffix = match[3];
+    const duration = 1250;
+    const start = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = `${prefix}${Math.round(target * eased)}${suffix}`;
+      if (progress < 1) requestAnimationFrame(step);
+      else el.textContent = raw;
+    };
+    requestAnimationFrame(step);
+  };
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          animate(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.45 }
+  );
+
+  items.forEach((el) => io.observe(el));
+}
+
+function initScrollSpyEngine() {
+  const sectionMap = [
+    { id: "home", href: "#home" },
+    { id: "sections", href: "#sections" },
+    { id: "portfolio", href: "#gallery" },
+    { id: "contact", href: "#contact" },
+  ];
+
+  const updateActive = () => {
+    const scrollPos = window.scrollY + 180;
+    let currentHref = "#home";
+    sectionMap.forEach(({ id, href }) => {
+      const sec = document.getElementById(id);
+      if (sec && !sec.hidden && sec.offsetTop <= scrollPos) {
+        currentHref = href;
+      }
+    });
+    $$(".topbar .main-nav a").forEach((a) => {
+      a.classList.toggle("is-current", a.getAttribute("href") === currentHref);
+    });
+  };
+
+  window.addEventListener("scroll", updateActive, { passive: true });
+  window.addEventListener("resize", updateActive, { passive: true });
+  updateActive();
+}
+
+function initBotanicalTreeEngine() {
+  const updatePreview = (el) => {
+    const leaf = el?.closest?.("[data-tree-leaf-index]");
+    if (!leaf) return;
+    const idx = Number(leaf.dataset.treeLeafIndex);
+    if (Number.isNaN(idx) || idx === activeTreeLeafIndex) return;
+    const entries = getTreeEntries().slice(0, CANOPY_PIN_COORDS.length);
+    if (!entries[idx]) return;
+    activeTreeLeafIndex = idx;
+    $$(".canopy-leaf-pin").forEach((n, i) => n.classList.toggle("is-active", i === idx));
+    $$(".olive-tab-chip").forEach((n, i) => {
+      n.classList.toggle("is-active", i === idx);
+      n.setAttribute("aria-selected", i === idx ? "true" : "false");
+    });
+    renderTreePreview(entries[idx], idx, entries.length);
+  };
+
+  document.addEventListener("pointerover", (e) => updatePreview(e.target));
+  document.addEventListener("focusin", (e) => updatePreview(e.target));
+}
+
+function initDayNightEngine() {
+  const stage = $("#dayNightStage");
+  const range = $("#dayNightRange");
+  const modeBtns = $$("[data-dn-target]");
+  if (!stage || !range) return;
+
+  const setPos = (val) => {
+    const clamped = Math.max(0, Math.min(100, Number(val)));
+    stage.style.setProperty("--dn-pos", `${clamped}%`);
+    range.value = String(clamped);
+    modeBtns.forEach((btn) => {
+      const target = Number(btn.dataset.dnTarget);
+      btn.classList.toggle("is-active", Math.abs(clamped - target) <= 8);
+    });
+  };
+
+  range.addEventListener("input", () => setPos(range.value));
+  modeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => setPos(btn.dataset.dnTarget));
+  });
+}
+
+function initDesignQuizEngine() {
+  const body = $("#quizBody");
+  const card = $("#quizCard");
+  if (!body || !card) return;
+
+  const steps = [
+    {
+      key: "space",
+      title: "1. ما نوع المساحة التي تريد تنسيقها؟",
+      options: [
+        { label: "حوش فيلا أو منزل", icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>`, desc: "تنسيق متكامل للجلسة والأرضية" },
+        { label: "سطح منزل (روف)", icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20V9l7-4 7 4v11"/><path d="M9 13h6"/></svg>`, desc: "استغلال ذكي مع خصوصية وظل" },
+        { label: "استراحة أو شاليه", icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 9c-2-4-6-4-8-2 3 0 6 1 8 2Z"/><path d="M12 9c2-4 6-4 8-2-3 0-6 1-8 2Z"/><path d="M5 21h14"/></svg>`, desc: "مساحات رحبة وشلالات وممرات" },
+        { label: "مجلس أو غرفة زجاجية", icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M3 12h18"/></svg>`, desc: "مظهر فاخر وإضاءة دافئة" },
+      ],
+    },
+    {
+      key: "style",
+      title: "2. أي طراز يعجبك أكثر؟",
+      options: [
+        { label: "مودرن هادئ ومرتّب", icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="18" height="8" rx="1.5"/></svg>`, desc: "خطوط نظيفة وبورسلين مع عشب" },
+        { label: "خشبي دافئ مع برجولة", icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M5 6v14M19 6v14M9 6v4M15 6v4"/><path d="M3 20h18"/></svg>`, desc: "بديل خشب وإضاءات مخفية" },
+        { label: "حجر طبيعي وشلالات", icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l6 8a6 6 0 1 1-12 0l6-8z"/></svg>`, desc: "صوت ماء هادئ وأحجار ديكورية" },
+        { label: "بسيط وموفّر للصيانة", icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`, desc: "عشب صناعي UV وتفاصيل عملية" },
+      ],
+    },
+    {
+      key: "size",
+      title: "3. ما المساحة التقريبية للمكان؟",
+      options: [
+        { label: "صغيرة (أقل من 30 م²)", icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4h16"/><path d="M4 14h6v6"/></svg>`, desc: "مثالية للمداخل والزوايا" },
+        { label: "متوسطة (30 – 80 م²)", icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 12h16"/></svg>`, desc: "تتسع لجلسة مع عشب وممر" },
+        { label: "كبيرة (80 – 180 م²)", icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7z"/><path d="M9 4v13M15 7v13"/></svg>`, desc: "مناسبة لبرجولة وشلال ومسطحات" },
+        { label: "واسعة (+180 م²)", icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18l6-7 4 5 4-6 6 8H2z"/><circle cx="17" cy="6" r="2"/></svg>`, desc: "تخطيط معماري متكامل" },
+      ],
+    },
+  ];
+
+  const recommendations = {
+    "مودرن هادئ ومرتّب": "ننصحك بدمج بورسلين خارجي بميزان الليزر مع خطوات حجرية مضاءة وعشب صناعي UV كثيف يمنح هدوءاً بصرياً وأناقة عصرية.",
+    "خشبي دافئ مع برجولة": "الخيار الأمثل لك برجولة حديد أو خشب معالج مع تكسية بديل الخشب وإضاءة سبوت لايت دافئة (3000K) لسهرات مريحة طوال العام.",
+    "حجر طبيعي وشلالات": "شلال جداري من الحجر الطبيعي مع حوض مائي هادئ ونباتات تتحمّل أجواء المدينة سيحوّل المكان إلى ملاذ استرخاء متكامل.",
+    "بسيط وموفّر للصيانة": "عشب صناعي مقاوم لأشعة الشمس مع ممرات بحص أبيض وشبكة إضاءة أرضية خفيفة سيبقي مساحتك خضراء طوال السنة بأقل جهد.",
+  };
+
+  let stepIdx = 0;
+  const answers = { space: "", style: "", size: "" };
+
+  function updateDots() {
+    $$("[data-q-dot]").forEach((dot) => {
+      const n = Number(dot.dataset.qDot);
+      dot.classList.toggle("is-active", n === stepIdx + 1 || stepIdx === 3);
+      dot.classList.toggle("is-done", n <= stepIdx);
+    });
+  }
+
+  function render() {
+    updateDots();
+    body.classList.remove("fx-pane-enter");
+    void body.offsetWidth;
+    body.classList.add("fx-pane-enter");
+    if (stepIdx < steps.length) {
+      const s = steps[stepIdx];
+      body.innerHTML = `
+        <h3 class="quiz-question">${s.title}</h3>
+        <div class="quiz-options-grid">
+          ${s.options
+            .map(
+              (opt) => `
+                <button class="quiz-opt-card ${answers[s.key] === opt.label ? "is-selected" : ""}" type="button" data-q-key="${s.key}" data-q-val="${escapeHtml(opt.label)}">
+                  <span class="quiz-opt-icon" aria-hidden="true">${opt.icon}</span>
+                  <strong>${escapeHtml(opt.label)}</strong>
+                  <small>${escapeHtml(opt.desc)}</small>
+                </button>
+              `
+            )
+            .join("")}
+        </div>
+        ${
+          stepIdx > 0
+            ? `<div class="quiz-nav-row"><button class="quiz-back-btn" type="button" data-q-back="1">→ الخطوة السابقة</button></div>`
+            : ""
+        }
+      `;
+      return;
+    }
+
+    const rec = recommendations[answers.style] || recommendations["مودرن هادئ ومرتّب"];
+    const msg = `السلام عليكم فنون لتنسيق الحدائق، استخدمت مساعد التصميم ودي اختياراتي:\n• نوع المساحة: ${answers.space}\n• الطراز المفضل: ${answers.style}\n• المساحة التقريبية: ${answers.size}\nأود الاستشارة وحجز معاينة مجانية.`;
+    const waUrl = whatsappHref(siteData.whatsapp || siteData.phone, msg);
+
+    body.innerHTML = `
+      <div class="quiz-result-box">
+        <span class="quiz-result-pill">توصية فنون المخصّصة لك</span>
+        <h3>${escapeHtml(answers.space)} بطراز «${escapeHtml(answers.style)}»</h3>
+        <p>${escapeHtml(rec)}</p>
+        <div class="quiz-result-tags">
+          <span>${escapeHtml(answers.space)}</span>
+          <span>${escapeHtml(answers.style)}</span>
+          <span>${escapeHtml(answers.size)}</span>
+        </div>
+        <div class="quiz-result-actions">
+          <a class="btn btn-gold" href="${waUrl}" target="_blank" rel="noreferrer">أرسل اختياراتك للواتساب</a>
+          <button class="btn btn-outline-green" type="button" data-q-reset="1">إعادة الاختيار</button>
+        </div>
+      </div>
+    `;
+  }
+
+  body.addEventListener("click", (e) => {
+    const opt = e.target.closest("[data-q-val]");
+    if (opt) {
+      answers[opt.dataset.qKey] = opt.dataset.qVal;
+      stepIdx += 1;
+      render();
+      return;
+    }
+    if (e.target.closest("[data-q-back]")) {
+      stepIdx = Math.max(0, stepIdx - 1);
+      render();
+      return;
+    }
+    if (e.target.closest("[data-q-reset]")) {
+      stepIdx = 0;
+      answers.space = "";
+      answers.style = "";
+      answers.size = "";
+      render();
+    }
+  });
+
+  render();
+}
+
+function initInteractiveDistrictsEngine() {
+  const titleEl = $("#districtLiveTitle");
+  const subEl = $("#districtLiveSub");
+  const waEl = $("#districtLiveWa");
+  const allBtns = $$(".district-btn");
+  if (!titleEl || !waEl || !allBtns.length) return;
+
+  allBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const area = btn.dataset.area || "المدينة المنورة";
+      allBtns.forEach((b) => b.classList.toggle("is-selected", b === btn));
+      titleEl.textContent = `نخدم ${area} بمعاينة مجانية سريعة`;
+      subEl.textContent = `فريق فنون متاح لرفع المقاسات واقتراح أفضل تصور لمساحتك في ${area}.`;
+      waEl.dataset.customArea = "1";
+      waEl.href = whatsappHref(
+        siteData.whatsapp || siteData.phone,
+        `السلام عليكم فنون لتنسيق الحدائق، أنا من ${area} وأود حجز معاينة مجانية وتصوّر لمساحتي.`
+      );
+      waEl.textContent = `احجز في ${area}`;
+    });
+  });
+}
+
+function initSmartWhatsAppEngine() {
+  const barWa = $("#barWhatsappBtn");
+  if (!barWa) return;
+
+  const sectionMessages = {
+    home: "السلام عليكم فنون لتنسيق الحدائق، أود الاستفسار عن تصميم وتنفيذ حديقة بالمدينة المنورة.",
+    sections: "السلام عليكم فنون، أود الاستفسار عن خدمات تنسيق الحدائق والبلاط والمظلات.",
+    dayNight: "السلام عليكم فنون، أعجبتني تجربة الإضاءة الليلية وأود الاستفسار عن الإضاءة المخفية والبرجولات.",
+    process: "السلام عليكم فنون، أود حجز معاينة ميدانية مجانية لموقعي.",
+    designQuiz: "السلام عليكم فنون، أود مساعدة فريقكم في اختيار التصميم الأنسب لمساحتي.",
+    grassCompare: "السلام عليكم فنون، أود استشارة لاختيار الأنسب بين العشب الصناعي والطبيعي لمساحتي.",
+    estimator: "السلام عليكم فنون، أود معرفة تفاصيل التنفيذ والمدة المناسبة لمشروعي.",
+    transformation: "السلام عليكم فنون، شاهدت أعمال قبل وبعد وأود تحويل مساحتي بنفس المستوى.",
+    portfolio: "السلام عليكم فنون، أعجبني معرض أعمالكم وأود تنفيذ تصميم مشابه.",
+    articles: "السلام عليكم فنون، قرأت دليل العناية على الموقع وأود استشارة لحديقتي.",
+    contact: "السلام عليكم فنون، أود التواصل وحجز معاينة مجانية.",
+  };
+
+  let lastKey = "";
+  const updateMsg = () => {
+    const pos = window.scrollY + window.innerHeight * 0.45;
+    let activeKey = "home";
+    Object.keys(sectionMessages).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && !el.hidden && el.offsetTop <= pos) activeKey = id;
+    });
+    if (activeKey === lastKey) return;
+    lastKey = activeKey;
+    barWa.href = whatsappHref(siteData.whatsapp || siteData.phone, sectionMessages[activeKey]);
+  };
+
+  window.addEventListener("scroll", updateMsg, { passive: true });
+  updateMsg();
+}
+
+function initParallaxEngine() {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const heroSlides = $("#heroCinemaSlides");
+  const treePhoto = $(".olive-tree-photo");
+  if (!heroSlides && !treePhoto) return;
+
+  let ticking = false;
+  const apply = () => {
+    ticking = false;
+    const sy = window.scrollY;
+    if (heroSlides && sy < window.innerHeight * 1.15) {
+      heroSlides.style.transform = `translate3d(0, ${(sy * 0.18).toFixed(1)}px, 0)`;
+    }
+    if (treePhoto) {
+      const rect = treePhoto.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) {
+        const offset = ((rect.top + rect.height / 2) - window.innerHeight / 2) * -0.04;
+        treePhoto.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+      }
+    }
+  };
+
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(apply);
+    }
+  }, { passive: true });
+}
+
+function initGoldenDustEngine() {
+  const layers = $$(".golden-dust-layer");
+  if (!layers.length || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const count = window.innerWidth <= 640 ? 9 : 14;
+  layers.forEach((layer) => {
+    if (layer.dataset.ready === "1") return;
+    layer.dataset.ready = "1";
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
+      const speck = document.createElement("span");
+      speck.className = "gold-speck";
+      const size = (2.2 + Math.random() * 3.8).toFixed(1);
+      speck.style.width = `${size}px`;
+      speck.style.height = `${size}px`;
+      speck.style.left = `${(4 + Math.random() * 92).toFixed(1)}%`;
+      speck.style.top = `${(8 + Math.random() * 84).toFixed(1)}%`;
+      speck.style.setProperty("--gs-dur", `${(6 + Math.random() * 7).toFixed(1)}s`);
+      speck.style.setProperty("--gs-delay", `${(-Math.random() * 8).toFixed(1)}s`);
+      frag.appendChild(speck);
+    }
+    layer.appendChild(frag);
+  });
+}
+
+function initSpotlightEngine() {
+  const selector = ".step-card, .feature-card, .guarantee-item, .grass-card, .quiz-opt-card, .faq-item";
+  const apply = (card, clientX, clientY) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${(clientX - r.left).toFixed(0)}px`);
+    card.style.setProperty("--my", `${(clientY - r.top).toFixed(0)}px`);
+  };
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const card = e.target.closest(selector);
+    if (card) apply(card, e.clientX, e.clientY);
+  }, { passive: true });
+  document.addEventListener("pointerdown", (e) => {
+    const card = e.target.closest(selector);
+    if (!card) return;
+    apply(card, e.clientX, e.clientY);
+    card.classList.add("is-touched");
+    window.setTimeout(() => card.classList.remove("is-touched"), 450);
+  }, { passive: true });
+}
+
 function initInteractiveEnginesOnce() {
   if (enginesInitialized) return;
   enginesInitialized = true;
+  initScrollProgressEngine();
+  initStatsCounterEngine();
+  initScrollSpyEngine();
+  initGoldenDustEngine();
+  initSpotlightEngine();
+  initDayNightEngine();
+  initDesignQuizEngine();
+  initInteractiveDistrictsEngine();
+  initSmartWhatsAppEngine();
+  initParallaxEngine();
+  initBotanicalTreeEngine();
+  initHeroCinemaSlider();
+  initButtonRippleEngine();
   initHero3DEngine();
   init3DTiltEngine();
   initGlowCursorEngine();
   initVideoModalEngine();
   initFloatingActionBarEngine();
+  window.addEventListener("popstate", () => {
+    if ($("#lightbox")?.classList.contains("is-open")) {
+      closeLightbox(true);
+    }
+  });
+  let lbTouchStartX = 0;
+  const lbStage = $("#lightbox");
+  lbStage?.addEventListener("touchstart", (e) => {
+    lbTouchStartX = e.changedTouches?.[0]?.screenX || 0;
+  }, { passive: true });
+  lbStage?.addEventListener("touchend", (e) => {
+    if (!lbStage.classList.contains("is-open")) return;
+    if (e.target.closest(".lightbox-filmstrip")) return;
+    const dx = (e.changedTouches?.[0]?.screenX || 0) - lbTouchStartX;
+    if (Math.abs(dx) > 48) moveLightbox(dx > 0 ? -1 : 1);
+  }, { passive: true });
 }
 
 /* ==========================================================================
    BOOT
    ========================================================================== */
+initPreloaderEngine();
 closeAdminLogin();
 closeDashboard();
 closeLightbox();

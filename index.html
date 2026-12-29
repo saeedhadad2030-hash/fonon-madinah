@@ -30,8 +30,8 @@
     <meta property="og:locale" content="ar_SA" />
     <meta property="og:site_name" content="فنون لتنسيق الحدائق والمقاولات" />
     <meta property="og:url" content="https://www.fononmadinah.com/" />
-    <meta property="og:image" content="https://www.fononmadinah.com/assets/fonon-banner.jpg" />
-    <meta property="og:image:width" content="1170" />
+    <meta property="og:image" content="https://www.fononmadinah.com/assets/hero-garden-1.jpg" />
+    <meta property="og:image:width" content="1344" />
     <meta property="og:image:height" content="756" />
     <meta property="og:image:alt" content="فنون لتنسيق الحدائق والمقاولات بالمدينة المنورة — 0541501032" />
     <meta property="og:title" content="فنون لتنسيق الحدائق والمقاولات | المدينة المنورة" />
@@ -40,7 +40,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="فنون لتنسيق الحدائق والمقاولات | المدينة المنورة" />
     <meta name="twitter:description" content="تنسيق حدائق وعشب صناعي ومظلات وشلالات وتركيب بلاط وبورسلين وسيراميك في جميع أحياء المدينة المنورة." />
-    <meta name="twitter:image" content="https://www.fononmadinah.com/assets/fonon-banner.jpg" />
+    <meta name="twitter:image" content="https://www.fononmadinah.com/assets/hero-garden-1.jpg" />
 
     <!-- Local Business Schema (Al-Madinah Al-Munawwarah) -->
     <script type="application/ld+json">
@@ -49,7 +49,7 @@
         "@type": "LandscapeService",
         "@id": "https://www.fononmadinah.com/#business",
         "url": "https://www.fononmadinah.com/",
-        "image": "https://www.fononmadinah.com/assets/fonon-banner.jpg",
+        "image": "https://www.fononmadinah.com/assets/hero-garden-1.jpg",
         "name": "فنون لتنسيق الحدائق والمقاولات",
         "alternateName": [
           "فنون",
@@ -209,14 +209,44 @@
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-    <!-- Google Fonts: Cairo -->
+    <!-- Google Fonts: Readex Pro (display) + Cairo (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet" />
 
-    <link rel="stylesheet" href="styles.css?v=20261228-1" />
+    <!-- Preload flagship LCP hero image for instant first paint -->
+    <link rel="preload" as="image" href="assets/hero-garden-1.webp" type="image/webp" fetchpriority="high" />
+
+    <link rel="stylesheet" href="styles.css?v=20261229-17" />
   </head>
   <body>
+    <!-- شريط تقدم التمرير العلوي -->
+    <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"><span></span></div>
+
+    <!-- شاشة التحميل الترحيبية الخاصة بفنون -->
+    <div class="fonon-preloader" id="fononPreloader" role="status" aria-live="polite" aria-label="جاري تجهيز موقع فنون لتنسيق الحدائق">
+      <div class="preloader-glow preloader-glow-a" aria-hidden="true"></div>
+      <div class="preloader-glow preloader-glow-b" aria-hidden="true"></div>
+      <div class="preloader-inner">
+        <div class="preloader-emblem" aria-hidden="true">
+          <svg viewBox="0 0 96 96">
+            <path class="logo-leaf" d="M48 10c18 10 31 24 33 43-12-5-24-5-35 1-9 5-18 15-31 20C13 45 25 21 48 10Z" />
+            <path class="logo-stem" d="M49 33c-4 17-1 31 9 44" />
+            <circle class="logo-sun" cx="38" cy="42" r="11" />
+            <path class="logo-ground" d="M20 75c17-7 38-7 56 0" />
+          </svg>
+        </div>
+        <span class="preloader-eyebrow">أصالة التنسيق في المدينة المنورة</span>
+        <div class="preloader-title" id="preloaderTitle" data-text="فنون لتنسيق الحدائق">فنون لتنسيق الحدائق</div>
+        <div class="preloader-bar" aria-hidden="true"><i id="preloaderBarFill"></i></div>
+        <div class="preloader-meta">
+          <strong class="preloader-percent" id="preloaderPercent">0%</strong>
+          <span class="preloader-phrase" id="preloaderPhrase">نرسم ملامح مساحتك…</span>
+        </div>
+      </div>
+      <div class="preloader-tags" aria-hidden="true">أحواش وأسطح · عشب صناعي وطبيعي · برجولات ومظلات · شلالات ونوافير · بلاط وبورسلين</div>
+    </div>
+
     <div class="site-shell">
       <header class="topbar" id="topbar">
         <a class="brand" href="#home" aria-label="فنون لتنسيق الحدائق">
@@ -252,79 +282,114 @@
       </header>
 
       <main>
-        <section class="hero" id="home">
-          <!-- خلفية الكتابة الضخمة 3D (3D Giant Backdrop Typography) -->
-          <div class="hero-3d-text-bg" aria-hidden="true">
-            <span class="text-3d-large">فنون</span>
-            <span class="text-3d-sub">المدينة المنورة</span>
+        <section class="hero hero-cinema" id="home">
+          <!-- خلفية سلايدر الصور المعمارية الكاملة -->
+          <div class="hero-cinema-slides" id="heroCinemaSlides" aria-hidden="true">
+            <div class="hero-slide is-active" data-slide-index="0">
+              <div class="hero-slide-cover-lock">
+                <img src="assets/hero-garden-1.webp" alt="حديقة فيلا فاخرة بالمدينة المنورة مع برجولة وشلال ونوافير مضيئة" fetchpriority="high" />
+                <!-- لوحة فنون المعمارية المضيئة المثبتة بدقة على جدار الرخام -->
+                <div class="wall-brand-sign">
+                  <div class="wall-sign-halo"></div>
+                  <div class="wall-sign-emblem">
+                    <svg viewBox="0 0 96 96">
+                      <defs>
+                        <linearGradient id="wallLeafGrad" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#1ca866" />
+                          <stop offset="100%" stop-color="#0b4d2e" />
+                        </linearGradient>
+                        <linearGradient id="wallGoldGrad" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#fff0b3" />
+                          <stop offset="50%" stop-color="#e5b93a" />
+                          <stop offset="100%" stop-color="#b88918" />
+                        </linearGradient>
+                      </defs>
+                      <circle cx="48" cy="48" r="44" fill="none" stroke="url(#wallGoldGrad)" stroke-width="3.2" />
+                      <circle cx="48" cy="48" r="39" fill="rgba(7,36,23,0.88)" stroke="rgba(229,185,58,0.45)" stroke-width="1" />
+                      <path d="M48 16c16 9 27 21 29 37-11-4-21-4-31 1-8 4-16 13-27 17C17 46 28 25 48 16Z" fill="url(#wallLeafGrad)" />
+                      <path d="M49 36c-3 15-1 27 8 38" fill="none" stroke="url(#wallGoldGrad)" stroke-width="4" stroke-linecap="round" />
+                      <circle cx="39" cy="44" r="8.5" fill="url(#wallGoldGrad)" />
+                      <path d="M24 71c15-6 33-6 48 0" fill="none" stroke="url(#wallGoldGrad)" stroke-width="3.5" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                  <div class="wall-sign-text">
+                    <strong>فنون</strong>
+                    <span>لتنسيق الحدائق والمقاولات</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="hero-slide" data-slide-index="1">
+              <img src="assets/hero-garden-2.webp" alt="غرفة زجاجية خارجية وحديقة منزلية مضيئة مع ممرات حجرية وشلال" />
+            </div>
           </div>
+          <div class="hero-cinema-scrim" aria-hidden="true"></div>
+          <div class="golden-dust-layer" aria-hidden="true"></div>
 
-          <div class="hero-media" aria-hidden="true">
-            <div class="hero-bg" id="heroBg"></div>
-            <!-- Canvas الثلاثي الأبعاد لتأثيرات 3D تفاعلية مع الماوس -->
-            <canvas id="hero3dCanvas" class="hero-3d-canvas"></canvas>
-            <div class="leaf-layer leaf-one"></div>
-            <div class="leaf-layer leaf-two"></div>
-            <div class="light-sweep"></div>
-          </div>
-
-          <div class="hero-content">
-            <div class="hero-copy reveal">
-              <p class="eyebrow">نخدم المدينة المنورة • ينبع البحر • العيص • العلا • مهد الذهب • بدر • الحناكية</p>
-              <h1 id="heroTitle">فنون لتنسيق الحدائق</h1>
-              <p id="heroSubtitle">
-                نحول الأحواش والأسطح والاستراحات في المدينة المنورة إلى جلسات خضراء مريحة تجمع بين التصميم الذكي والتنفيذ المتقن المقاوم لأجواء المدينة.
+          <div class="hero-cinema-content">
+            <div class="hero-cinema-copy reveal">
+              <div class="hero-brand-crest" aria-hidden="true">
+                <svg viewBox="0 0 96 96">
+                  <path d="M48 12c17 9 29 22 31 40-11-4-23-4-33 1-8 4-17 14-29 19C15 44 26 22 48 12Z" fill="#1ca866" />
+                  <path d="M49 34c-3 16-1 29 8 41" fill="none" stroke="#f5da7d" stroke-width="4.5" stroke-linecap="round" />
+                  <circle cx="38" cy="43" r="9.5" fill="#e5b93a" />
+                  <path d="M22 73c16-6 36-6 52 0" fill="none" stroke="#f5da7d" stroke-width="4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <p class="hero-cinema-eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                <span>المدينة المنورة • ينبع • العلا وما حولها</span>
               </p>
-              <div class="hero-buttons">
-                <a class="btn btn-primary btn-glow" id="callButton" href="#">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <h1 id="heroTitle">فنون لتنسيق الحدائق</h1>
+              <p class="hero-cinema-sub" id="heroSubtitle">
+                نحوّل الأحواش والأسطح والاستراحات إلى حدائق وجلسات فاخرة بخامات تقاوم حرارة المدينة وضمان واضح.
+              </p>
+
+              <div class="hero-cinema-actions">
+                <a class="btn btn-primary btn-fx btn-fx-pulse" id="callButton" href="#">
+                  <svg class="btn-icon-ring" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                   <span id="callButtonText">اتصل الآن</span>
                 </a>
-                <a class="btn btn-ghost btn-glass" id="whatsappButton" href="#" target="_blank" rel="noreferrer">
+                <a class="btn btn-ghost btn-fx btn-fx-glass" id="whatsappButton" href="#" target="_blank" rel="noreferrer">
                   <svg viewBox="0 0 32 32" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M16 3.5A12.4 12.4 0 0 0 5.3 22.2L4 28l5.9-1.5A12.4 12.4 0 1 0 16 3.5Zm0 22.3c-2 0-3.8-.6-5.4-1.6l-.4-.2-3.4.9.9-3.3-.3-.4A9.9 9.9 0 1 1 16 25.8Zm5.5-7.4c-.3-.2-1.8-.9-2-.9s-.5-.2-.7.2-.8.9-.9 1.1-.3.2-.6.1a8.1 8.1 0 0 1-4-3.5c-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.6l-.9-2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.1 1.1-1.1 2.6 1.1 3 1.3 3.2c.2.2 2.2 3.4 5.4 4.7 2 .9 2.8.9 3.8.7.6-.1 1.8-.7 2-1.4s.3-1.3.2-1.4c-.1-.2-.3-.3-.6-.5Z"/></svg>
                   <span>واتساب مباشر</span>
                 </a>
+                <a class="btn btn-fx btn-fx-outline" id="heroStageCta" href="#estimator">
+                  <span>احسب تكلفة مشروعك</span>
+                  <span class="btn-arrow-slide" aria-hidden="true">↙</span>
+                </a>
               </div>
-              <div class="hero-social-row" aria-label="حساباتنا على منصات التواصل">
-                <span class="hero-social-label">تابع أعمالنا:</span>
-                <div class="hero-social-icons">
-                  <a class="hero-social-btn social-ig" id="instagramFooter" href="https://www.instagram.com/khldwlydbdlmnm" target="_blank" rel="noreferrer" aria-label="إنستقرام" title="إنستقرام">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-                    <span>إنستقرام</span>
-                  </a>
-                  <a class="hero-social-btn social-yt" href="https://www.youtube.com/channel/UCsSylzx5SRKIk0JfDsBR1xw" target="_blank" rel="noreferrer" aria-label="يوتيوب" title="يوتيوب">
-                    <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
-                    <span>يوتيوب</span>
-                  </a>
-                  <a class="hero-social-btn social-tt" href="https://tiktok.com/@khane_lkhalily9" target="_blank" rel="noreferrer" aria-label="تيك توك" title="تيك توك">
-                    <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.2V2h-3.4v13.7a2.9 2.9 0 1 1-2-2.7V9.5a6.3 6.3 0 1 0 5.4 6.2V8.9a8.2 8.2 0 0 0 4.8 1.5V7a4.8 4.8 0 0 1-1-.3Z"/></svg>
-                    <span>تيك توك</span>
-                  </a>
-                  <a class="hero-social-btn social-x" href="https://x.com/TAlmnwrh" target="_blank" rel="noreferrer" aria-label="إكس" title="إكس">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.4L2.8 2h6.5l4.4 5.9L18.9 2Zm-1.1 18h1.7L8.3 3.9H6.5L17.8 20Z"/></svg>
-                    <span>إكس</span>
-                  </a>
-                </div>
-              </div>
-              <div class="trust-strip" id="heroBadges"></div>
-            </div>
 
-            <div class="hero-stage reveal" aria-label="فنون لتنسيق الحدائق — المدينة المنورة">
-              <div class="hero-banner-card" id="heroStageCard">
-                <a class="hero-banner-link" href="tel:0541501032" aria-label="اتصل الآن على 0541501032">
-                  <img
-                    src="assets/fonon-banner.jpg"
-                    alt="فنون لتنسيق الحدائق في المدينة المنورة — تصميم وتنفيذ الحدائق والعشب الصناعي والجلسات — 0541501032"
-                    fetchpriority="high"
-                  />
+              <div class="hero-cinema-socials" aria-label="حساباتنا على منصات التواصل">
+                <a class="hero-mini-social social-ig" id="instagramFooter" href="https://www.instagram.com/khldwlydbdlmnm" target="_blank" rel="noreferrer" aria-label="إنستقرام" title="إنستقرام">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
                 </a>
-                <a class="discover-3d-badge hero-banner-cta" id="heroStageCta" href="#estimator">
-                  <span>احسب تكلفة حديقتك</span>
-                  <span class="arrow-icon">↙</span>
+                <a class="hero-mini-social social-yt" href="https://www.youtube.com/channel/UCsSylzx5SRKIk0JfDsBR1xw" target="_blank" rel="noreferrer" aria-label="يوتيوب" title="يوتيوب">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+                </a>
+                <a class="hero-mini-social social-tt" href="https://tiktok.com/@khane_lkhalily9" target="_blank" rel="noreferrer" aria-label="تيك توك" title="تيك توك">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.2V2h-3.4v13.7a2.9 2.9 0 1 1-2-2.7V9.5a6.3 6.3 0 1 0 5.4 6.2V8.9a8.2 8.2 0 0 0 4.8 1.5V7a4.8 4.8 0 0 1-1-.3Z"/></svg>
+                </a>
+                <a class="hero-mini-social social-x" href="https://x.com/TAlmnwrh" target="_blank" rel="noreferrer" aria-label="إكس" title="إكس">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.4L2.8 2h6.5l4.4 5.9L18.9 2Zm-1.1 18h1.7L8.3 3.9H6.5L17.8 20Z"/></svg>
                 </a>
               </div>
+              <div class="trust-strip hero-cinema-badges" id="heroBadges"></div>
             </div>
           </div>
+
+          <div class="hero-slide-controls" aria-label="التبديل بين صور الواجهة">
+            <button class="hero-slide-btn" id="heroSlideNext" type="button" aria-label="الصورة التالية">‹</button>
+            <div class="hero-slide-dots" id="heroSlideDots">
+              <button class="hero-dot is-active" type="button" data-slide-to="0" aria-label="الصورة الأولى"></button>
+              <button class="hero-dot" type="button" data-slide-to="1" aria-label="الصورة الثانية"></button>
+            </div>
+          </div>
+
+          <a class="hero-scroll-cue" href="#sections" aria-label="استكشف خدمات فنون">
+            <span>استكشف خدماتنا</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </a>
         </section>
 
         <section class="offer-band">
@@ -362,19 +427,137 @@
 
 
 
-        <section class="section categories-section" id="sections">
-          <div class="section-heading reveal">
-            <p>أقسامنا</p>
-            <h2>خدمات بتفاصيل واضحة من أول مكالمة</h2>
+        <section class="section categories-section services-zigzag-section" id="sections">
+          <div class="section-heading luxury-heading reveal">
+            <p class="eyebrow-lined"><span>خدمات فنون</span></p>
+            <h2>مساحات خارجية <span class="accent-swoosh">مفصّلة لذوقك</span></h2>
+            <p class="heading-sub">من تخطيط الأرض وحتى إضاءة المساء — ننفّذ كل عنصر بخامات تتحمّل حرارة المدينة المنورة وضمان واضح بعد التسليم.</p>
           </div>
-          <div class="categories-grid" id="categoriesGrid"></div>
+          <div class="categories-grid services-zigzag-list" id="categoriesGrid"></div>
+          <div class="services-cta-banner reveal">
+            <div class="services-cta-copy">
+              <strong>عندك حوش أو سطح أو استراحة وتبغى تصور واضح؟</strong>
+              <span>أرسل المساحة أو صورة المكان وسنجهز لك فكرة عملية وتقدير مبدئي مجاناً.</span>
+            </div>
+            <div class="services-cta-actions">
+              <a class="btn btn-gold" href="#estimator">احسب التكلفة الآن</a>
+              <a class="btn btn-outline-light" id="servicesCtaWa" href="https://wa.me/966541501032" target="_blank" rel="noreferrer">محادثة واتساب</a>
+            </div>
+          </div>
+
+          <!-- شريط ضمان فنون المكتوب -->
+          <div class="guarantee-strip reveal" id="guarantee" aria-label="ضمانات فنون لتنسيق الحدائق">
+            <div class="guarantee-item">
+              <span class="guarantee-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+              </span>
+              <div>
+                <strong>ثبات لون العشب UV</strong>
+                <small>مقاوم لحرارة شمس المدينة وتلاشي الألوان</small>
+              </div>
+            </div>
+            <div class="guarantee-item">
+              <span class="guarantee-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </span>
+              <div>
+                <strong>ضمان مضخات الشلالات</strong>
+                <small>تشغيل هادئ وتجهيزات مائية معتمدة</small>
+              </div>
+            </div>
+            <div class="guarantee-item">
+              <span class="guarantee-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+              </span>
+              <div>
+                <strong>استواء البورسلين بالليزر</strong>
+                <small>تركيب بكلبسات التوازن وميول تصريف دقيقة</small>
+              </div>
+            </div>
+            <div class="guarantee-item">
+              <span class="guarantee-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <div>
+                <strong>عقد واضح ودفعات مرنة</strong>
+                <small>التزام بالمواعيد ومتابعة حقيقية بعد التسليم</small>
+              </div>
+            </div>
+          </div>
         </section>
+
+        <!-- فاصل موجي عضوي نحو القسم الداكن -->
+        <div class="wave-divider wave-to-dark" aria-hidden="true">
+          <svg viewBox="0 0 1440 72" preserveAspectRatio="none"><path d="M0,36 C280,76 520,-8 820,38 C1080,76 1280,18 1440,34 L1440,72 L0,72 Z"/></svg>
+        </div>
+
+        <!-- تجربة تبديل الإضاءة نهار / ليل (قسم داكن فاخر) -->
+        <section class="section daynight-section dark-editorial-band" id="dayNight">
+          <div class="golden-dust-layer" aria-hidden="true"></div>
+          <div class="section-heading luxury-heading reveal">
+            <p class="eyebrow-lined"><span>تجربة الإضاءة</span></p>
+            <h2>شاهد حديقتك <span class="accent-swoosh">نهاراً وليلاً</span></h2>
+            <p class="heading-sub">حرّك الفاصل أو بدّل بين الوضعين لترى كيف تحوّل الإضاءة المخفية حوشك إلى جلسة ساحرة بعد الغروب.</p>
+          </div>
+
+          <div class="daynight-toolbar reveal">
+            <button class="dn-mode-btn" type="button" data-dn-target="100">
+              <svg class="ui-svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+              <span>أجواء النهار</span>
+            </button>
+            <button class="dn-mode-btn is-active" type="button" data-dn-target="50">
+              <svg class="ui-svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>
+              <span>مقارنة مباشرة</span>
+            </button>
+            <button class="dn-mode-btn" type="button" data-dn-target="0">
+              <svg class="ui-svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <span>إضاءة المساء</span>
+            </button>
+          </div>
+
+          <div class="daynight-stage reveal" id="dayNightStage" style="--dn-pos: 50%;">
+            <div class="dn-layer dn-night">
+              <img src="assets/hero-garden-1.webp" alt="الحديقة بإضاءة المساء الدافئة" loading="lazy" />
+              <div class="dn-warm-glow" aria-hidden="true"></div>
+              <span class="dn-label dn-label-night">
+                <svg class="ui-svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <span>إضاءة ليلية دافئة</span>
+              </span>
+            </div>
+            <div class="dn-layer dn-day" id="dnDayLayer">
+              <img src="assets/hero-garden-1.webp" alt="الحديقة في ضوء النهار" loading="lazy" />
+              <div class="dn-sun-tint" aria-hidden="true"></div>
+              <span class="dn-label dn-label-day">
+                <svg class="ui-svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2"/></svg>
+                <span>ضوء النهار</span>
+              </span>
+            </div>
+            <div class="dn-divider" id="dnDivider" aria-hidden="true">
+              <span class="dn-handle-circle">↔</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              class="dn-range"
+              id="dayNightRange"
+              aria-label="التبديل بين أجواء النهار وإضاءة الليل"
+            />
+          </div>
+        </section>
+
+        <!-- فاصل موجي عضوي عائد للأبيض -->
+        <div class="wave-divider wave-from-dark-to-white" aria-hidden="true">
+          <svg viewBox="0 0 1440 72" preserveAspectRatio="none"><path d="M0,26 C320,74 620,-10 960,40 C1200,72 1340,22 1440,36 L1440,72 L0,72 Z"/></svg>
+        </div>
 
         <!-- قسم خطوات العمل -->
         <section class="section process-section" id="process">
-          <div class="section-heading reveal">
-            <p>كيف نعمل؟</p>
-            <h2>4 خطوات بسيطة لتحويل مساحتك إلى حديقة خضراء</h2>
+          <div class="section-heading luxury-heading reveal">
+            <p class="eyebrow-lined"><span>رحلة التنفيذ</span></p>
+            <h2>من الفكرة الأولى حتى <span class="accent-swoosh">تسليم المفتاح</span></h2>
+            <p class="heading-sub">منهجية واضحة من 4 مراحل تضمن لك دقة المواعيد ونظافة الموقع ووضوح التكلفة من البداية.</p>
           </div>
           <div class="process-steps">
             <div class="step-card reveal">
@@ -401,10 +584,10 @@
         </section>
 
         <section class="section why-section" id="why">
-          <div class="why-copy reveal">
-            <p class="eyebrow">لماذا فنون؟</p>
-            <h2>نركز على تصميم الحديقة وإحساسها، وليس مجرد تركيب خامات.</h2>
-            <p>
+          <div class="why-copy section-heading luxury-heading reveal">
+            <p class="eyebrow-lined eyebrow-start"><span>لماذا فنون؟</span></p>
+            <h2>نركز على <span class="accent-swoosh">روح الحديقة</span> لا مجرد تركيب خامات</h2>
+            <p class="heading-sub">
               فريقنا يهتم بتوزيع المساحات، الظل، الإضاءة، نوع العشب، ونقاط الجلوس لتكون النتيجة عملية
               ومريحة للعين ومناسبة لأجواء المدينة المنورة.
             </p>
@@ -412,13 +595,81 @@
           <div class="features-grid" id="featuresGrid"></div>
         </section>
 
+        <!-- مساعد اختيار التصميم في 3 خطوات -->
+        <section class="section quiz-section" id="designQuiz">
+          <div class="section-heading luxury-heading reveal">
+            <p class="eyebrow-lined"><span>مساعد التصميم</span></p>
+            <h2>اكتشف التصميم الأنسب <span class="accent-swoosh">في 3 خطوات</span></h2>
+            <p class="heading-sub">اختر ما يناسب مكانك وسنجهّز لك توصية عملية ورسالة واتساب جاهزة خلال ثوانٍ.</p>
+          </div>
+
+          <div class="quiz-card reveal" id="quizCard">
+            <div class="quiz-progress-steps" aria-label="خطوات الاختيار">
+              <span class="q-step is-active" data-q-dot="1"><b>1</b> المكان</span>
+              <span class="q-line" aria-hidden="true"></span>
+              <span class="q-step" data-q-dot="2"><b>2</b> الطراز</span>
+              <span class="q-line" aria-hidden="true"></span>
+              <span class="q-step" data-q-dot="3"><b>3</b> المساحة</span>
+            </div>
+
+            <div class="quiz-body" id="quizBody"></div>
+          </div>
+        </section>
+
+        <!-- مقارنة عملية: العشب الصناعي مقابل الطبيعي -->
+        <section class="section grass-compare-section" id="grassCompare">
+          <div class="section-heading luxury-heading reveal">
+            <p class="eyebrow-lined"><span>دليل القرار</span></p>
+            <h2>عشب صناعي أم طبيعي <span class="accent-swoosh">لأجواء المدينة؟</span></h2>
+            <p class="heading-sub">مقارنة واقعية تساعدك تختار الأنسب لاحتياجك وميزانيتك واستخدام عائلتك.</p>
+          </div>
+
+          <div class="grass-compare-grid reveal">
+            <article class="grass-card is-artificial">
+              <div class="grass-card-head">
+                <span class="grass-tag">الأكثر طلباً في الصيف</span>
+                <h3>العشب الصناعي UV</h3>
+                <p>مثالي للأحواش والأسطح والمداخل قليلة الصيانة.</p>
+              </div>
+              <ul class="grass-metrics">
+                <li><div><span>توفير المياه</span><strong>100%</strong></div><i style="--m: 100%"></i></li>
+                <li><div><span>تحمّل شمس المدينة</span><strong>95%</strong></div><i style="--m: 95%"></i></li>
+                <li><div><span>سهولة العناية</span><strong>96%</strong></div><i style="--m: 96%"></i></li>
+                <li><div><span>ثبات الخضرة طوال العام</span><strong>100%</strong></div><i style="--m: 100%"></i></li>
+                <li><div><span>الإحساس الطبيعي بالبرودة</span><strong>65%</strong></div><i style="--m: 65%"></i></li>
+              </ul>
+            </article>
+
+            <article class="grass-card is-natural">
+              <div class="grass-card-head">
+                <span class="grass-tag is-soft">إحساس طبيعي حيّ</span>
+                <h3>العشب الطبيعي</h3>
+                <p>مثالي للاستراحات والحدائق الواسعة المزوّدة بشبكة ري.</p>
+              </div>
+              <ul class="grass-metrics">
+                <li><div><span>توفير المياه</span><strong>45%</strong></div><i style="--m: 45%"></i></li>
+                <li><div><span>تحمّل شمس المدينة</span><strong>72%</strong></div><i style="--m: 72%"></i></li>
+                <li><div><span>سهولة العناية</span><strong>55%</strong></div><i style="--m: 55%"></i></li>
+                <li><div><span>ثبات الخضرة طوال العام</span><strong>70%</strong></div><i style="--m: 70%"></i></li>
+                <li><div><span>الإحساس الطبيعي بالبرودة</span><strong>98%</strong></div><i style="--m: 98%"></i></li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="grass-verdict reveal">
+            <strong>نصيحة فنون:</strong>
+            <span>لو تبحث عن خضرة دائمة بدون فواتير ري وصيانة أسبوعية فالعشب الصناعي UV هو خيارك الأفضل؛ أما للحدائق الكبيرة المظلّلة بمساحة استرخاء فالعشب الطبيعي مع شبكة ري أوتوماتيكية يمنح برودة لا مثيل لها.</span>
+            <a class="btn btn-gold btn-small" id="grassVerdictWa" href="https://wa.me/966541501032" target="_blank" rel="noreferrer">استشرنا للأنسب لك</a>
+          </div>
+        </section>
+
         <!-- حاسبة التكلفة التقديرية -->
         <section class="section estimator-section" id="estimator">
           <div class="estimator-card reveal">
-            <div class="estimator-header">
-              <p class="eyebrow">حاسبة مشروعك السريعة</p>
-              <h2>احسب تقدير حديقتك وأرسل التفاصيل مباشرة للواتساب</h2>
-              <p>حدد مواصفات مساحتك والحي داخل المدينة المنورة وسنجهز لك رسالة تفصيلية فورية للتواصل معنا.</p>
+            <div class="estimator-header section-heading luxury-heading">
+              <p class="eyebrow-lined"><span>تفاصيل مشروعك</span></p>
+              <h2>جهّز طلب حديقتك <span class="accent-swoosh">وأرسله للواتساب</span></h2>
+              <p class="heading-sub">حدد مواصفات مساحتك والحي داخل المدينة المنورة وسنجهّز لك رسالة تفصيلية فورية للتواصل معنا.</p>
             </div>
             <form class="estimator-form" id="estimatorForm">
               <div class="estimator-group">
@@ -522,64 +773,75 @@
           </div>
         </section>
 
-        <!-- قسم المقارنة قبل وبعد -->
-        <section class="section before-after-section" id="transformation">
-          <div class="section-heading reveal">
-            <p>تحول المساحات</p>
-            <h2>اختر المشروع واسحب السلايدر لرؤية التحول قبل وبعد التنسيق</h2>
+        <!-- قسم معرض الأعمال الموحّد (ألبومات الصور + مقاطع الفيديو) -->
+        <section class="section portfolio-showcase" id="portfolio">
+          <div class="section-heading luxury-heading reveal">
+            <p class="eyebrow-lined"><span>سجل الإنجاز</span></p>
+            <h2>معرض <span class="accent-swoosh">أعمال فنون</span></h2>
+            <p class="heading-sub">اختر بين ألبومات الصور المرتّبة حسب القسم أو مقاطع التنفيذ الحية — واضغط على أي عمل لعرضه بحجم كامل.</p>
           </div>
-          <div class="ba-project-tabs" id="baProjectTabs"></div>
-          <div class="ba-slider reveal" id="baSlider">
-            <div class="ba-image ba-after">
-              <img id="baAfterImg" src="" alt="بعد التنسيق" />
-              <span class="ba-badge after-badge">بعد التنسيق ✨</span>
+
+          <div class="portfolio-tabs-wrap reveal" role="tablist" aria-label="التبديل بين الصور والفيديو">
+            <button class="portfolio-tab is-active" id="tabPhotosBtn" type="button" role="tab" aria-selected="true" data-portfolio-tab="photos">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <span>ألبومات الصور</span>
+              <em class="portfolio-tab-badge" id="photoTotalBadge">0</em>
+            </button>
+            <button class="portfolio-tab" id="tabVideosBtn" type="button" role="tab" aria-selected="false" data-portfolio-tab="videos">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+              <span>مقاطع الفيديو</span>
+              <em class="portfolio-tab-badge" id="videoTotalBadge">0</em>
+            </button>
+          </div>
+
+          <div class="portfolio-panel is-active" id="gallery" role="tabpanel" aria-labelledby="tabPhotosBtn">
+            <div class="gallery-subbar">
+              <div class="gallery-view-switch" role="group" aria-label="طريقة عرض الصور">
+                <button class="view-chip is-active" type="button" data-gallery-mode="albums">عرض الألبومات</button>
+                <button class="view-chip" type="button" data-gallery-mode="all">تصفّح الكل</button>
+              </div>
+              <div class="gallery-filters" id="galleryFilters" aria-label="تصفية صور الأعمال" hidden></div>
             </div>
-            <div class="ba-image ba-before" id="baBefore">
-              <img id="baBeforeImg" src="" alt="قبل التنسيق" />
-              <span class="ba-badge before-badge">قبل التنسيق</span>
+            <div class="bento-albums-grid" id="galleryAlbums" aria-label="ألبومات مشاريع فنون"></div>
+            <div class="gallery-thumbs" id="galleryThumbs" aria-label="صور القسم" hidden></div>
+          </div>
+
+          <div class="portfolio-panel" id="videos" role="tabpanel" aria-labelledby="tabVideosBtn" hidden>
+            <div class="video-grid portfolio-video-grid" id="videoGrid"></div>
+            <div class="portfolio-more-wrap" id="videoMoreWrap" hidden>
+              <button class="btn btn-outline-green" id="toggleAllVideosBtn" type="button">عرض جميع المقاطع</button>
             </div>
-            <input type="range" min="0" max="100" value="50" class="ba-handle" id="baRange" aria-label="مقبض المقارنة قبل وبعد" />
-            <div class="ba-divider" id="baDivider"></div>
-          </div>
-          <div class="media-empty-state reveal" id="baEmptyState" hidden>
-            <span class="empty-icon">📸</span>
-            <h3>سيتم إضافة مشاريع (قبل وبعد) قريباً</h3>
-            <p>تواصل معنا للاطلاع على أحدث نماذج أعمالنا المنفذة داخل المدينة المنورة.</p>
           </div>
         </section>
 
-        <section class="gallery-band" id="gallery">
-          <div class="section-heading reveal">
-            <p>بعض أعمالنا</p>
-            <h2>معرض أعمالنا بتصاميم ومساحات واقعية</h2>
-          </div>
-          <div class="gallery-filters" id="galleryFilters" aria-label="تصفية صور الأعمال"></div>
-          <div class="gallery-3d" id="gallery3d" aria-label="معرض أعمال متحرك"></div>
-          <div class="gallery-thumbs" id="galleryThumbs" aria-label="صور القسم"></div>
-        </section>
+        <!-- فاصل موجي عضوي نحو قسم آراء العملاء الداكن -->
+        <div class="wave-divider wave-to-dark-from-paper" aria-hidden="true">
+          <svg viewBox="0 0 1440 72" preserveAspectRatio="none"><path d="M0,42 C240,-4 540,74 880,26 C1140,-8 1310,44 1440,28 L1440,72 L0,72 Z"/></svg>
+        </div>
 
-        <!-- قسم الفيديو والريلز -->
-        <section class="section video-section" id="videos">
-          <div class="section-heading reveal">
-            <p>معرض الميديا والفيديو</p>
-            <h2>شاهد مقاطع واقعية لتنفيذ الشلالات والمظلات والبلاط على الطبيعة</h2>
+        <section class="section testimonials-section reviews-deck-section dark-editorial-band" id="reviews">
+          <div class="golden-dust-layer" aria-hidden="true"></div>
+          <div class="reviews-deck-layout">
+            <div class="reviews-deck-info reveal">
+              <p class="eyebrow-lined eyebrow-start"><span>ثقة عملائنا</span></p>
+              <h2>كلمات من <span class="accent-swoosh">أصحاب المشاريع</span></h2>
+              <p class="heading-sub">تجارب حقيقية لعملاء نفّذنا لهم حدائقهم وأحواشهم ومجالسهم الخارجية في المدينة المنورة وضواحيها.</p>
+              <div class="reviews-deck-controls" id="reviewsDeckControls">
+                <button class="deck-nav-btn" id="reviewsPrevBtn" type="button" aria-label="التقييم السابق">›</button>
+                <span class="deck-counter" id="reviewsCounter">1 / 1</span>
+                <button class="deck-nav-btn" id="reviewsNextBtn" type="button" aria-label="التقييم التالي">‹</button>
+              </div>
+            </div>
+            <div class="reviews-deck-stage reveal" id="reviewsTrack" aria-live="polite"></div>
           </div>
-          <div class="video-grid" id="videoGrid"></div>
-        </section>
-
-        <section class="section testimonials-section" id="reviews">
-          <div class="section-heading reveal">
-            <p>آراء العملاء</p>
-            <h2>ثقة عملائنا هي سر نجاحنا</h2>
-          </div>
-          <div class="reviews-track" id="reviewsTrack"></div>
         </section>
 
         <!-- قسم الأسئلة الشائعة -->
         <section class="section faq-section" id="faq">
-          <div class="section-heading reveal">
-            <p>إجابات سريعة</p>
-            <h2>الأسئلة الأكثر تكراراً قبل بداية العمل</h2>
+          <div class="section-heading luxury-heading reveal">
+            <p class="eyebrow-lined"><span>إجابات سريعة</span></p>
+            <h2>كل ما تحتاج معرفته <span class="accent-swoosh">قبل التنفيذ</span></h2>
+            <p class="heading-sub">جمعنا لك أكثر الاستفسارات التي يسألها أصحاب الفلل والاستراحات قبل بدء المشروع.</p>
           </div>
           <div class="faq-accordion" id="faqAccordion">
             <details class="faq-item reveal">
@@ -621,18 +883,59 @@
           </div>
         </section>
 
-        <!-- قسم المقالات والنصائح ودليل العناية المدمج -->
-        <section class="section articles-section" id="articles" hidden>
-          <div class="section-heading reveal">
-            <p>مقالات ونصائح</p>
-            <h2>أفكار وإرشادات عملية لتنسيق حديقتك في المدينة المنورة</h2>
-          </div>
-          <div class="articles-grid" id="articlesGrid"></div>
-          <div class="articles-more-wrap" id="articlesMoreWrap" hidden>
-            <button class="btn btn-ghost articles-more-btn" id="toggleAllArticlesBtn" type="button">عرض جميع المقالات</button>
+        <!-- فاصل موجي عضوي نحو حديقة المعرفة -->
+        <div class="wave-divider wave-from-dark-to-mint" aria-hidden="true">
+          <svg viewBox="0 0 1440 72" preserveAspectRatio="none"><path d="M0,20 C360,72 680,2 1040,46 C1260,68 1360,24 1440,32 L1440,72 L0,72 Z"/></svg>
+        </div>
+
+        <!-- قسم شجرة المعرفة والمقالات التفاعلية -->
+        <section class="section articles-section botanical-tree-section" id="articles">
+          <div class="section-heading luxury-heading reveal">
+            <p class="eyebrow-lined"><span>حديقة المعرفة</span></p>
+            <h2>كل ورقة تحكي <span class="accent-swoosh">دليلاً عملياً</span></h2>
+            <p class="heading-sub">اضغط على أي ورقة في النبتة لقراءة نصائح العناية والتصميم المناسبة لأجواء المدينة المنورة.</p>
           </div>
 
-          <div class="care-tips-strip" id="careGuide">
+          <div class="tree-view-toggle reveal" role="group" aria-label="طريقة عرض المقالات">
+            <button class="view-chip is-active" type="button" data-articles-mode="tree">
+              <svg class="ui-svg-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+              <span>شجرة المقالات</span>
+            </button>
+            <button class="view-chip" type="button" data-articles-mode="grid">عرض البطاقات</button>
+          </div>
+
+          <!-- شجرة الزيتون الحية التفاعلية (مضغوطة وأنيقة على الكمبيوتر والموبايل) -->
+          <div class="olive-tree-showcase reveal" id="botanicalTreeStage">
+            <div class="olive-canopy-frame">
+              <div class="olive-tree-motion">
+                <img
+                  class="olive-tree-photo"
+                  src="assets/knowledge-tree.webp"
+                  alt="شجرة معرفة فنون — اضغط على أي ورقة لقراءة دليل العناية والتنسيق"
+                  loading="lazy"
+                />
+              </div>
+              <div class="olive-sunbeam" aria-hidden="true"></div>
+              <div class="olive-drifting-leaves" id="oliveDriftingLeaves" aria-hidden="true"></div>
+              <div class="olive-pins-layer" id="botanicalTreeLeaves" aria-label="أوراق المقالات على الشجرة"></div>
+              <div class="olive-hint-badge" aria-hidden="true">
+                <span>اضغط على أي ورقة مضيئة</span>
+              </div>
+            </div>
+
+            <!-- شريط أفقي سريع يسهل التبديل على الموبايل -->
+            <div class="olive-leaf-tabs" id="treeLeafTabs" role="tablist" aria-label="قائمة مقالات الشجرة"></div>
+
+            <!-- بطاقة معاينة مدمجة للورقة المختارة -->
+            <div class="tree-live-preview olive-preview-card" id="treeLivePreview" aria-live="polite"></div>
+          </div>
+
+          <div class="articles-grid" id="articlesGrid" hidden></div>
+          <div class="articles-more-wrap" id="articlesMoreWrap" hidden>
+            <button class="btn btn-outline-green articles-more-btn" id="toggleAllArticlesBtn" type="button">عرض جميع المقالات</button>
+          </div>
+
+          <div class="care-tips-strip" id="careGuide" hidden>
             <div class="care-tip-item reveal">
               <span class="care-svg" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
@@ -721,27 +1024,43 @@
             </span>
             <span class="service-area-label">نطاق الخدمة</span>
             <strong class="service-area-title" id="locationText">المدينة المنورة، ينبع البحر، العيص، العلا، مهد الذهب، بدر، الحناكية</strong>
-            <p class="service-area-note">نصلك في جميع أحياء المدينة المنورة والمحافظات التالية للمعاينة والتنفيذ بأعلى جودة.</p>
-            <div class="district-chips governorate-chips">
-              <span>المدينة المنورة</span>
-              <span>ينبع البحر</span>
-              <span>العيص</span>
-              <span>العلا</span>
-              <span>مهد الذهب</span>
-              <span>بدر</span>
-              <span>الحناكية</span>
+            <p class="service-area-note">اضغط على مدينتك أو حيّك لتجهيز طلب معاينة مخصّص باسم موقعك:</p>
+            <div class="district-chips governorate-chips" id="governorateChips">
+              <button type="button" class="district-btn is-selected" data-area="المدينة المنورة">المدينة المنورة</button>
+              <button type="button" class="district-btn" data-area="ينبع البحر">ينبع البحر</button>
+              <button type="button" class="district-btn" data-area="العيص">العيص</button>
+              <button type="button" class="district-btn" data-area="العلا">العلا</button>
+              <button type="button" class="district-btn" data-area="مهد الذهب">مهد الذهب</button>
+              <button type="button" class="district-btn" data-area="بدر">بدر</button>
+              <button type="button" class="district-btn" data-area="الحناكية">الحناكية</button>
             </div>
-            <div class="district-chips">
-              <span>العزيزية</span>
-              <span>العوالي</span>
-              <span>شوران</span>
-              <span>الهجرة</span>
-              <span>سلطانة</span>
-              <span>الدفاع</span>
-              <span>الرانوناء</span>
-              <span>الملك فهد</span>
-              <span>الفتح</span>
-              <span>العيون</span>
+            <div class="district-chips" id="districtChips">
+              <button type="button" class="district-btn" data-area="حي العزيزية">العزيزية</button>
+              <button type="button" class="district-btn" data-area="حي العوالي">العوالي</button>
+              <button type="button" class="district-btn" data-area="حي شوران">شوران</button>
+              <button type="button" class="district-btn" data-area="حي الهجرة">الهجرة</button>
+              <button type="button" class="district-btn" data-area="حي سلطانة">سلطانة</button>
+              <button type="button" class="district-btn" data-area="حي الدفاع">الدفاع</button>
+              <button type="button" class="district-btn" data-area="حي الرانوناء">الرانوناء</button>
+              <button type="button" class="district-btn" data-area="حي الملك فهد">الملك فهد</button>
+              <button type="button" class="district-btn" data-area="حي الفتح">الفتح</button>
+              <button type="button" class="district-btn" data-area="حي العيون">العيون</button>
+            </div>
+            <div class="district-live-card" id="districtLiveCard" aria-live="polite">
+              <div>
+                <strong id="districtLiveTitle">نخدم المدينة المنورة بمعاينة مجانية سريعة</strong>
+                <small id="districtLiveSub">تواصل معنا الآن لرفع المقاسات واقتراح التصميم الأنسب لمساحتك.</small>
+              </div>
+              <a class="btn btn-gold btn-small" id="districtLiveWa" href="https://wa.me/966541501032" target="_blank" rel="noreferrer">احجز معاينة</a>
+            </div>
+            <div class="madinah-map-frame">
+              <iframe
+                title="نطاق خدمة فنون لتنسيق الحدائق — المدينة المنورة"
+                src="https://maps.google.com/maps?q=24.4672,39.6024&z=11&hl=ar&output=embed"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen
+              ></iframe>
             </div>
           </div>
         </section>
@@ -757,30 +1076,42 @@
               <path class="logo-ground" d="M20 75c17-7 38-7 56 0" />
             </svg>
           </span>
-          <span>فنون لتنسيق الحدائق والمقاولات — منطقة المدينة المنورة والمحافظات</span>
+          <span>فنون لتنسيق الحدائق والمقاولات — المدينة المنورة والمدن المجاورة</span>
         </div>
-        <p>تم إنشاؤه بواسطة <a href="https://www.instagram.com/saeed_hadad1" target="_blank" rel="noreferrer">@saeed_hadad1</a></p>
+        <a class="footer-credit-badge" href="https://www.instagram.com/saeed_hadad1" target="_blank" rel="noreferrer" aria-label="تصميم وتطوير saeed_hadad1 على إنستقرام">
+          <span class="credit-copy">
+            <small>تصميم وتطوير</small>
+            <strong dir="ltr">@saeed_hadad1</strong>
+          </span>
+          <span class="credit-ig-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </span>
+        </a>
       </footer>
     </div>
 
     <div class="lightbox" id="lightbox" aria-hidden="true">
       <div class="lightbox-backdrop" id="closeLightbox"></div>
-      <div class="lightbox-card">
-        <button class="round-close" id="closeLightboxButton" type="button" aria-label="إغلاق">×</button>
-        <img id="lightboxImage" src="" alt="" />
-        <div class="lightbox-info">
-          <div>
-            <p id="lightboxCategory"></p>
+      <div class="lightbox-card lightbox-pro">
+        <div class="lightbox-topbar">
+          <span class="lightbox-counter" id="lightboxCounter">1 / 1</span>
+          <span class="lightbox-cat-pill" id="lightboxCategory"></span>
+          <button class="round-close" id="closeLightboxButton" type="button" aria-label="إغلاق">×</button>
+        </div>
+        <div class="lightbox-stage">
+          <button class="lightbox-arrow prev" id="prevLightbox" type="button" aria-label="الصورة السابقة">›</button>
+          <img id="lightboxImage" src="" alt="" />
+          <button class="lightbox-arrow next" id="nextLightbox" type="button" aria-label="الصورة التالية">‹</button>
+        </div>
+        <div class="lightbox-bottom">
+          <div class="lightbox-info-row">
             <h2 id="lightboxTitle"></h2>
-          </div>
-          <div class="lightbox-actions">
-            <a class="btn btn-primary btn-small lightbox-order-btn" id="lightboxOrderBtn" href="#" target="_blank" rel="noreferrer">
+            <a class="btn btn-gold btn-small lightbox-order-btn" id="lightboxOrderBtn" href="#" target="_blank" rel="noreferrer">
               <svg viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M16 3.5A12.4 12.4 0 0 0 5.3 22.2L4 28l5.9-1.5A12.4 12.4 0 1 0 16 3.5Zm0 22.3c-2 0-3.8-.6-5.4-1.6l-.4-.2-3.4.9.9-3.3-.3-.4A9.9 9.9 0 1 1 16 25.8Zm5.5-7.4c-.3-.2-1.8-.9-2-.9s-.5-.2-.7.2-.8.9-.9 1.1-.3.2-.6.1a8.1 8.1 0 0 1-4-3.5c-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.6l-.9-2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.1 1.1-1.1 2.6 1.1 3 1.3 3.2c.2.2 2.2 3.4 5.4 4.7 2 .9 2.8.9 3.8.7.6-.1 1.8-.7 2-1.4s.3-1.3.2-1.4c-.1-.2-.3-.3-.6-.5Z"/></svg>
               <span>اطلب نفس التصميم</span>
             </a>
-            <button class="icon-button" id="prevLightbox" type="button" aria-label="الصورة السابقة">‹</button>
-            <button class="icon-button" id="nextLightbox" type="button" aria-label="الصورة التالية">›</button>
           </div>
+          <div class="lightbox-filmstrip" id="lightboxFilmstrip" aria-label="معاينة مصغّرات الألبوم"></div>
         </div>
       </div>
     </div>
@@ -1214,7 +1545,10 @@
           <video id="videoModalPlayer" controls playsinline hidden></video>
         </div>
         <div class="video-modal-floating-caption">
-          <span class="video-badge-tag">🎬 تنفيذ حي مباشر</span>
+          <span class="video-badge-tag">
+            <svg class="ui-svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>تنفيذ حي مباشر</span>
+          </span>
           <h3 id="videoModalTitle">عرض مشروع من الطبيعة</h3>
           <p>شاهد دقة التركيب وجودة الخامات التي نقدمها في فنون لتنسيق الحدائق.</p>
           <a class="btn btn-primary btn-small btn-glow" id="videoModalWhatsapp" href="#" target="_blank" rel="noreferrer">💬 طلب معاينة وتصميم مماثل</a>
@@ -1295,9 +1629,6 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
     <script defer src="supabase-config.js"></script>
 
-    <!-- 3D Hero Engine (Three.js — skipped automatically on mobile for faster loading) -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
-    <script defer src="app.js?v=20261228-1"></script>
+    <script defer src="app.js?v=20261229-12"></script>
   </body>
 </html>

@@ -1,9 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.fononmadinah.com/</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://www.fononmadinah.com/assets/hero-garden-1.jpg</image:loc>
+      <image:title>فنون لتنسيق الحدائق والمقاولات بالمدينة المنورة</image:title>
+      <image:caption>تصميم وتنفيذ حدائق الفلل والبرجولات والشلالات والنوافير في المدينة المنورة</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.fononmadinah.com/assets/hero-garden-2.jpg</image:loc>
+      <image:title>غرفة زجاجية وتنسيق حديقة منزلية بالمدينة المنورة</image:title>
+      <image:caption>تنفيذ الغرف الزجاجية والممرات الحجرية المضيئة والشلالات</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.fononmadinah.com/assets/knowledge-tree.jpg</image:loc>
+      <image:title>دليل العناية بالحدائق في المدينة المنورة</image:title>
+      <image:caption>نصائح عملية للعشب الصناعي والطبيعي والري والشلالات والبورسلين</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.fononmadinah.com/assets/categories/grass.jpg</image:loc>
+      <image:title>تركيب العشب الصناعي والطبيعي بالمدينة المنورة</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.fononmadinah.com/assets/categories/pergolas.jpg</image:loc>
+      <image:title>برجولات ومظلات وجلسات خارجية بالمدينة المنورة</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.fononmadinah.com/assets/categories/waterfalls.jpg</image:loc>
+      <image:title>تصميم الشلالات الجدارية والنوافير بالمدينة المنورة</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.fononmadinah.com/assets/categories/tiles.jpg</image:loc>
+      <image:title>تركيب البلاط والبورسلين والسيراميك بميزان الليزر بالمدينة المنورة</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.fononmadinah.com/assets/categories/roofs.jpg</image:loc>
+      <image:title>تنسيق الأحواش والأسطح والاستراحات بالمدينة المنورة</image:title>
+    </image:image>
   </url>
 </urlset>
