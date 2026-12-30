@@ -14970,3 +14970,138 @@ html.lb-open-lock .corner-offer-btn {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   ULTRA-LUXURY UNIFIED BOTTOM DOCK REDESIGN (2026-12-30 v27)
+   One cohesive dark emerald capsule + hairline dividers + ONE hero WhatsApp pill
+   100% iOS WebKit safe (zero blur, zero blend-mode, zero crash risk)
+   ========================================================================== */
+.floating-action-bar {
+  width: fit-content !important;
+  max-width: calc(100% - 20px) !important;
+  padding: 5px 6px !important;
+  gap: 2px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #0e3322 0%, #071e14 100%) !important;
+  border: 1px solid rgba(229, 185, 58, 0.34) !important;
+  box-shadow:
+    0 16px 38px rgba(4, 18, 12, 0.44),
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset !important;
+}
+
+.floating-action-bar .bar-btn {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 15px !important;
+  border-radius: 999px !important;
+  font-family: var(--fx-display) !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  gap: 7px !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  animation: none !important;
+}
+
+/* Call: refined quiet ivory segment */
+.floating-action-bar .bar-call {
+  background: transparent !important;
+  color: #f3f9f5 !important;
+}
+
+.floating-action-bar .bar-call .bar-icon {
+  color: #f5da7d !important;
+}
+
+.floating-action-bar .bar-call:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* WhatsApp: the ONE crisp hero focal pill inside the dock */
+.floating-action-bar .bar-whatsapp {
+  background: linear-gradient(135deg, #21b866 0%, #158c4b 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  padding: 0 17px !important;
+  margin-inline: 3px !important;
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.36) !important;
+}
+
+.floating-action-bar .bar-whatsapp .bar-icon,
+.floating-action-bar .bar-whatsapp svg {
+  color: #ffffff !important;
+}
+
+.floating-action-bar .bar-whatsapp:hover {
+  filter: brightness(1.06) !important;
+}
+
+/* Free Inspection: refined gold-tinted quiet segment (no more loud flat yellow!) */
+.floating-action-bar .bar-callback {
+  background: transparent !important;
+  color: #f5da7d !important;
+  position: relative;
+}
+
+.floating-action-bar .bar-callback .bar-icon {
+  color: #e5b93a !important;
+}
+
+.floating-action-bar .bar-callback::before {
+  content: "";
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-end: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.floating-action-bar .bar-callback:hover {
+  background: rgba(229, 185, 58, 0.14) !important;
+}
+
+/* Scroll-to-top progress ring: sleek matching circle on the end */
+.floating-action-bar .bar-top {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  margin-inline-start: 4px !important;
+  background:
+    radial-gradient(closest-side, #092619 80%, transparent 82%),
+    conic-gradient(#e5b93a var(--scroll-pct, 0%), rgba(255, 255, 255, 0.16) 0%) !important;
+  color: #f5da7d !important;
+}
+
+@media (max-width: 640px) {
+  .floating-action-bar {
+    padding: 4px 5px !important;
+    gap: 1px !important;
+  }
+
+  .floating-action-bar .bar-btn {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 11px !important;
+    font-size: 0.76rem !important;
+    gap: 5px !important;
+  }
+
+  .floating-action-bar .bar-whatsapp {
+    padding: 0 13px !important;
+    margin-inline: 2px !important;
+  }
+
+  .floating-action-bar .bar-top {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    margin-inline-start: 2px !important;
+  }
+
+  .floating-action-bar .bar-btn svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+}
