@@ -5470,61 +5470,109 @@ function initAmbientWaterfallAudio() {
   let ctx = null;
   let masterGain = null;
   let playing = false;
+  let dropTimer = null;
 
-  function buildWaterfallGraph() {
+  const PENTATONIC = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+
+  function playSoftDroplet() {
+    if (!ctx || !masterGain || !playing) return;
+    const now = ctx.currentTime;
+    const freq = PENTATONIC[Math.floor(Math.random() * PENTATONIC.length)];
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.08);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.992, now + 2.2);
+
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.065, now + 0.09);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 2.7);
+  }
+
+  function scheduleNextDrop() {
+    clearTimeout(dropTimer);
+    if (!playing) return;
+    dropTimer = window.setTimeout(() => {
+      playSoftDroplet();
+      scheduleNextDrop();
+    }, 2400 + Math.random() * 2200);
+  }
+
+  function buildCalmGardenGraph() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
     ctx = new AudioCtx();
 
-    // 2.5s soft brown/pink noise buffer — sounds like natural gentle waterfall flow
-    const bufferSize = Math.floor(ctx.sampleRate * 2.5);
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    let lastOut = 0;
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      lastOut = (lastOut + 0.045 * white) / 1.045;
-      data[i] = lastOut * 2.4;
-    }
-
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-    noise.loop = true;
-
-    const lowpass = ctx.createBiquadFilter();
-    lowpass.type = "lowpass";
-    lowpass.frequency.value = 1150;
-    lowpass.Q.value = 0.6;
-
-    const highpass = ctx.createBiquadFilter();
-    highpass.type = "highpass";
-    highpass.frequency.value = 160;
-
-    // Slow gentle swell LFO mimicking flowing cascade
-    const lfo = ctx.createOscillator();
-    lfo.type = "sine";
-    lfo.frequency.value = 0.14;
-    const lfoGain = ctx.createGain();
-    lfoGain.gain.value = 260;
-    lfo.connect(lfoGain);
-    lfoGain.connect(lowpass.frequency);
-
     masterGain = ctx.createGain();
     masterGain.gain.value = 0.0001;
-
-    noise.connect(highpass);
-    highpass.connect(lowpass);
-    lowpass.connect(masterGain);
     masterGain.connect(ctx.destination);
 
-    noise.start();
+    // 1. Warm velvety harmonic pad (C3 + G3 — zero harsh hiss)
+    const padFilter = ctx.createBiquadFilter();
+    padFilter.type = "lowpass";
+    padFilter.frequency.value = 420;
+    const padGain = ctx.createGain();
+    padGain.gain.value = 0.04;
+    padFilter.connect(padGain);
+    padGain.connect(masterGain);
+
+    [130.81, 196.0].forEach((freq) => {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      osc.connect(padFilter);
+      osc.start();
+    });
+
+    // 2. Whisper-quiet warm breeze (capped under 340Hz, seamless crossfaded 5s buffer)
+    const len = Math.floor(ctx.sampleRate * 5);
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.015 * white) / 1.015;
+      // Smooth sine envelope at edges to eliminate loop click
+      const env = Math.sin((Math.PI * i) / len);
+      data[i] = last * 2.2 * (0.35 + 0.65 * env);
+    }
+    const breeze = ctx.createBufferSource();
+    breeze.buffer = buffer;
+    breeze.loop = true;
+
+    const breezeLp = ctx.createBiquadFilter();
+    breezeLp.type = "lowpass";
+    breezeLp.frequency.value = 340;
+    const breezeGain = ctx.createGain();
+    breezeGain.gain.value = 0.07;
+
+    breeze.connect(breezeLp);
+    breezeLp.connect(breezeGain);
+    breezeGain.connect(masterGain);
+    breeze.start();
+
+    // Gentle breathing swell
+    const lfo = ctx.createOscillator();
+    lfo.type = "sine";
+    lfo.frequency.value = 0.09;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 90;
+    lfo.connect(lfoGain);
+    lfoGain.connect(breezeLp.frequency);
     lfo.start();
+
     return ctx;
   }
 
   btn.addEventListener("click", async () => {
     try {
-      if (!ctx) buildWaterfallGraph();
+      if (!ctx) buildCalmGardenGraph();
       if (!ctx || !masterGain) {
         showToast("المتصفح لا يدعم تشغيل الصوت الهادئ.", "info");
         return;
@@ -5534,11 +5582,18 @@ function initAmbientWaterfallAudio() {
       playing = !playing;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-      masterGain.gain.linearRampToValueAtTime(playing ? 0.18 : 0.0001, now + 0.6);
+      masterGain.gain.linearRampToValueAtTime(playing ? 0.55 : 0.0001, now + 0.85);
+
+      if (playing) {
+        window.setTimeout(playSoftDroplet, 350);
+        scheduleNextDrop();
+      } else {
+        clearTimeout(dropTimer);
+      }
 
       btn.classList.toggle("is-playing", playing);
       btn.setAttribute("aria-pressed", playing ? "true" : "false");
-      if (label) label.textContent = playing ? "إيقاف الصوت" : "صوت الشلال";
+      if (label) label.textContent = playing ? "إيقاف الصوت" : "أجواء هادئة";
     } catch {
       showToast("تعذّر تشغيل الصوت في هذا المتصفح.", "info");
     }
