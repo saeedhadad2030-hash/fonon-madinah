@@ -14919,13 +14919,31 @@ html.lb-open-lock .corner-offer-btn {
   }
 }
 
-/* Restore .corner-offer-btn cleanly ABOVE slim dock on mobile & guarantee dock visibility (2026-12-30 v25) */
+/* Restore .corner-offer-btn cleanly ABOVE slim dock on mobile & guarantee dock visibility (2026-12-30 v26) */
+.floating-action-bar {
+  bottom: 14px !important;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
 .floating-action-bar.is-visible {
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
   display: inline-flex !important;
-  transform: translate(-50%, 0) !important;
+  transform: translateX(-50%) !important;
+}
+
+@media (max-width: 920px), (hover: none) and (pointer: coarse) {
+  /* Solid crisp header on mobile so scrolled text NEVER bleeds through */
+  .topbar,
+  .topbar.scrolled {
+    background: #ffffff !important;
+  }
+
+  body.night-mode .topbar,
+  body.night-mode .topbar.scrolled {
+    background: #0b2419 !important;
+  }
 }
 
 @media (max-width: 760px) {
@@ -14937,7 +14955,8 @@ html.lb-open-lock .corner-offer-btn {
     justify-content: center !important;
     align-items: center !important;
     right: 12px !important;
-    bottom: max(68px, calc(env(safe-area-inset-bottom) + 60px)) !important;
+    bottom: 66px !important;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   .corner-offer-btn.is-visible {

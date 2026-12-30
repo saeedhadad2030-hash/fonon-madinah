@@ -3881,7 +3881,9 @@ function initFloatingActionBarEngine() {
   if (!bar) return;
   updateContactLinks();
   topBtn?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-  window.addEventListener("scroll", () => bar.classList.toggle("is-visible", window.scrollY > 300));
+  const sync = () => bar.classList.toggle("is-visible", window.scrollY > 120);
+  window.addEventListener("scroll", sync, { passive: true });
+  sync();
 }
 
 function initPreloaderEngine() {
@@ -4531,9 +4533,9 @@ function initCornerOfferEngine() {
   btn.addEventListener("click", open);
   closeBtn?.addEventListener("click", close);
   backdrop?.addEventListener("click", close);
-  window.addEventListener("scroll", () => {
-    btn.classList.toggle("is-visible", window.scrollY > 360);
-  }, { passive: true });
+  const syncOffer = () => btn.classList.toggle("is-visible", window.scrollY > 160);
+  window.addEventListener("scroll", syncOffer, { passive: true });
+  syncOffer();
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && modal.classList.contains("is-open")) close();
   });
