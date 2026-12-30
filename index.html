@@ -208,6 +208,11 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="فنون للحدائق" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <!-- Google Fonts: Readex Pro (display) + Cairo (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -217,7 +222,7 @@
     <!-- Preload flagship LCP hero image for instant first paint -->
     <link rel="preload" as="image" href="assets/hero-garden-1.webp" type="image/webp" fetchpriority="high" />
 
-    <link rel="stylesheet" href="styles.min.css?v=20261230-22" />
+    <link rel="stylesheet" href="styles.min.css?v=20261230-23" />
   </head>
   <body>
     <!-- شريط تقدم التمرير العلوي -->
@@ -344,6 +349,7 @@
               <p class="hero-cinema-sub" id="heroSubtitle">
                 نحوّل الأحواش والأسطح والاستراحات إلى حدائق وجلسات فاخرة بخامات تقاوم حرارة المدينة وضمان واضح.
               </p>
+              <p class="hero-time-greeting" id="heroTimeGreeting" aria-live="polite"></p>
 
               <div class="hero-cinema-actions">
                 <a class="btn btn-primary btn-fx btn-fx-pulse" id="callButton" href="#">
@@ -426,6 +432,11 @@
 
 
 
+
+        <!-- شريط ستوريز فنون الدائري (Highlights Bar — مثالي للموبايل والآيباد) -->
+        <section class="stories-strip-section" id="storiesBar" aria-label="قصص أعمال فنون">
+          <div class="stories-strip-track" id="storiesTrack"></div>
+        </section>
 
         <section class="section categories-section services-zigzag-section" id="sections">
           <div class="section-heading luxury-heading reveal">
@@ -808,6 +819,7 @@
 
           <div class="portfolio-panel" id="videos" role="tabpanel" aria-labelledby="tabVideosBtn" hidden>
             <div class="video-grid portfolio-video-grid" id="videoGrid"></div>
+            <p class="mobile-swipe-hint" aria-hidden="true">اسحب يميناً أو يساراً لتصفّح باقي المقاطع</p>
             <div class="portfolio-more-wrap" id="videoMoreWrap" hidden>
               <button class="btn btn-outline-green" id="toggleAllVideosBtn" type="button">عرض جميع المقاطع</button>
             </div>
@@ -1563,6 +1575,32 @@
       </div>
     </div>
 
+    <!-- عارض قصص فنون كامل الشاشة (Instagram-Style Stories Player) -->
+    <div class="story-player-modal" id="storyPlayerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="عرض قصص الأعمال">
+      <div class="story-player-shell" id="storyPlayerShell">
+        <div class="story-progress-bars" id="storyProgressBars"></div>
+        <div class="story-topbar">
+          <div class="story-author">
+            <img id="storyThumbImg" src="assets/hero-garden-1.webp" alt="" />
+            <div>
+              <strong id="storyGroupTitle">فنون للحدائق</strong>
+              <small id="storyItemCounter">1 / 1</small>
+            </div>
+          </div>
+          <button class="story-close-btn" id="closeStoryBtn" type="button" aria-label="إغلاق القصص">×</button>
+        </div>
+        <div class="story-media-stage" id="storyMediaStage">
+          <img id="storyActiveImg" src="" alt="" />
+          <button class="story-tap-zone is-prev" id="storyPrevZone" type="button" aria-label="القصة السابقة"></button>
+          <button class="story-tap-zone is-next" id="storyNextZone" type="button" aria-label="القصة التالية"></button>
+        </div>
+        <div class="story-bottom-bar">
+          <p id="storyCaption"></p>
+          <a class="btn btn-gold btn-small" id="storyWaBtn" href="https://wa.me/966541501032" target="_blank" rel="noopener noreferrer">اطلب نفس التصميم</a>
+        </div>
+      </div>
+    </div>
+
     <!-- زر عرض المعاينة المجانية الجانبي الأنيق -->
     <button class="corner-offer-btn" id="cornerOfferBtn" type="button" aria-label="عرض المعاينة المجانية" title="معاينة مجانية">
       <span class="offer-btn-ring" aria-hidden="true"></span>
@@ -1666,6 +1704,6 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
     <script defer src="supabase-config.js"></script>
 
-    <script defer src="app.min.js?v=20261230-22"></script>
+    <script defer src="app.min.js?v=20261230-23"></script>
   </body>
 </html>

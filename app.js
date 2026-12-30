@@ -1009,6 +1009,7 @@ function renderSite() {
   }
 
   renderPortfolioState();
+  renderStoriesBar();
   renderBaProjects();
   renderArticles();
   renderReviewsDeck();
@@ -4538,12 +4539,210 @@ function initCornerOfferEngine() {
   });
 }
 
+let activeStories = [];
+let activeStoryIdx = 0;
+let activeStoryGroupTitle = "";
+let storyTimer = null;
+let storyHistoryPushed = false;
+
+function getShortStoryLabel(cat) {
+  const id = String(cat?.id || "");
+  const map = {
+    roofs: "الأحواش",
+    grass: "العشب",
+    pergolas: "البرجولات",
+    waterfalls: "الشلالات",
+    tiles: "البلاط",
+  };
+  if (map[id]) return map[id];
+  const clean = String(cat?.title || "").replace(/^قسم\s+|^تنسيق\s+/g, "").trim();
+  return clean.split(/\s+/).slice(0, 2).join(" ") || "أعمالنا";
+}
+
+function getStoriesGroups() {
+  const localCovers = {
+    roofs: "assets/categories/roofs.webp",
+    grass: "assets/categories/grass.webp",
+    pergolas: "assets/categories/pergolas.webp",
+    waterfalls: "assets/categories/waterfalls.webp",
+    tiles: "assets/categories/tiles.webp",
+  };
+
+  return (siteData.categories || []).map((cat) => {
+    const galleryItems = (siteData.gallery || []).filter((g) => g.categoryId === cat.id && g.image);
+    const slides = galleryItems.length
+      ? galleryItems.slice(0, 7).map((g) => ({ image: g.image, title: g.title || cat.title }))
+      : [{ image: cat.image || localCovers[cat.id] || "assets/hero-garden-1.webp", title: cat.title }];
+    return {
+      id: cat.id,
+      shortLabel: getShortStoryLabel(cat),
+      title: cat.title,
+      cover: slides[0].image || localCovers[cat.id] || "assets/hero-garden-1.webp",
+      slides,
+    };
+  });
+}
+
+function renderStoriesBar() {
+  const track = $("#storiesTrack");
+  if (!track) return;
+  const groups = getStoriesGroups();
+  if (!groups.length) {
+    $("#storiesBar").hidden = true;
+    return;
+  }
+  $("#storiesBar").hidden = false;
+  track.innerHTML = groups
+    .map(
+      (g, idx) => `
+        <button class="story-circle-btn" type="button" data-story-group="${idx}" aria-label="مشاهدة قصص ${escapeHtml(g.title)}">
+          <span class="story-ring">
+            <img src="${escapeHtml(safeUrl(g.cover, "assets/hero-garden-1.webp"))}" alt="${escapeHtml(g.shortLabel)}" loading="lazy" decoding="async" />
+          </span>
+          <span class="story-label">${escapeHtml(g.shortLabel)}</span>
+        </button>
+      `
+    )
+    .join("");
+}
+
+function initStoriesPlayerEngine() {
+  const modal = $("#storyPlayerModal");
+  const shell = $("#storyPlayerShell");
+  const bars = $("#storyProgressBars");
+  const img = $("#storyActiveImg");
+  const thumb = $("#storyThumbImg");
+  const title = $("#storyGroupTitle");
+  const counter = $("#storyItemCounter");
+  const caption = $("#storyCaption");
+  const waBtn = $("#storyWaBtn");
+  const closeBtn = $("#closeStoryBtn");
+  const prevZone = $("#storyPrevZone");
+  const nextZone = $("#storyNextZone");
+  if (!modal) return;
+
+  const stopTimer = () => {
+    if (storyTimer) {
+      window.clearTimeout(storyTimer);
+      storyTimer = null;
+    }
+  };
+
+  const close = (fromPop = false) => {
+    stopTimer();
+    const wasOpen = modal.classList.contains("is-open");
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.documentElement.classList.remove("lb-open-lock");
+    if (wasOpen && storyHistoryPushed && fromPop !== true) {
+      storyHistoryPushed = false;
+      try {
+        if (window.history.state?.fononStory) window.history.back();
+      } catch {}
+    } else if (fromPop === true) {
+      storyHistoryPushed = false;
+    }
+  };
+
+  const showSlide = (idx) => {
+    stopTimer();
+    if (!activeStories.length) return close();
+    if (idx < 0) idx = 0;
+    if (idx >= activeStories.length) return close();
+    activeStoryIdx = idx;
+
+    const item = activeStories[idx];
+    if (img) img.src = safeUrl(item.image, "assets/hero-garden-1.webp");
+    if (thumb) thumb.src = safeUrl(activeStories[0].image, "assets/hero-garden-1.webp");
+    if (title) title.textContent = activeStoryGroupTitle;
+    if (counter) counter.textContent = `${idx + 1} / ${activeStories.length}`;
+    if (caption) caption.textContent = item.title || activeStoryGroupTitle;
+    if (waBtn) {
+      waBtn.href = whatsappHref(
+        siteData.whatsapp || siteData.phone,
+        `السلام عليكم فنون، شاهدت قصة «${item.title || activeStoryGroupTitle}» وأود الاستفسار عن تنفيذ تصميم مشابه.`
+      );
+    }
+    if (bars) {
+      bars.innerHTML = activeStories
+        .map(
+          (_, i) =>
+            `<span class="story-bar ${i < idx ? "is-done" : i === idx ? "is-active" : ""}"><i></i></span>`
+        )
+        .join("");
+    }
+    storyTimer = window.setTimeout(() => showSlide(activeStoryIdx + 1), 4500);
+  };
+
+  const openGroup = (groupIdx) => {
+    const groups = getStoriesGroups();
+    const g = groups[groupIdx];
+    if (!g || !g.slides?.length) return;
+    activeStories = g.slides;
+    activeStoryGroupTitle = g.title;
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.documentElement.classList.add("lb-open-lock");
+    if (!storyHistoryPushed && window.history?.pushState) {
+      window.history.pushState({ fononStory: true }, "");
+      storyHistoryPushed = true;
+    }
+    showSlide(0);
+  };
+
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest("[data-story-group]");
+    if (!trigger) return;
+    openGroup(Number(trigger.dataset.storyGroup));
+  });
+
+  prevZone?.addEventListener("click", () => showSlide(activeStoryIdx - 1));
+  nextZone?.addEventListener("click", () => showSlide(activeStoryIdx + 1));
+  closeBtn?.addEventListener("click", () => close(false));
+
+  /* Swipe down to dismiss on touch screens */
+  let startY = 0;
+  shell?.addEventListener("touchstart", (e) => {
+    startY = e.changedTouches?.[0]?.screenY || 0;
+  }, { passive: true });
+  shell?.addEventListener("touchend", (e) => {
+    const dy = (e.changedTouches?.[0]?.screenY || 0) - startY;
+    if (dy > 85) close(false);
+  }, { passive: true });
+
+  document.addEventListener("keydown", (e) => {
+    if (!modal.classList.contains("is-open")) return;
+    if (e.key === "Escape") close(false);
+    if (e.key === "ArrowLeft") showSlide(activeStoryIdx + 1);
+    if (e.key === "ArrowRight") showSlide(activeStoryIdx - 1);
+  });
+
+  window.addEventListener("popstate", () => {
+    if (modal.classList.contains("is-open")) close(true);
+  });
+}
+
+function initTimeGreetingEngine() {
+  const el = $("#heroTimeGreeting");
+  if (!el) return;
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) {
+    el.textContent = "صباح الخير — وقت مثالي لمعاينة حديقتك تحت ضوء النهار";
+  } else if (h >= 12 && h < 17) {
+    el.textContent = "طاب يومك — استكشف حلول التظليل والعشب المقاوم للحرارة";
+  } else {
+    el.textContent = "مساء الخير — تخيّل جلستك الآن بإضاءة دافئة وشلال هادئ";
+  }
+}
+
 function initInteractiveEnginesOnce() {
   if (enginesInitialized) return;
   enginesInitialized = true;
   initScrollProgressEngine();
   initStatsCounterEngine();
   initScrollSpyEngine();
+  initTimeGreetingEngine();
+  initStoriesPlayerEngine();
   initGoldenDustEngine();
   initSpotlightEngine();
   initAlbumTiltAndGlareEngine();
