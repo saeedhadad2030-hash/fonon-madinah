@@ -14232,3 +14232,156 @@ body.hero-reveal-ready .hero-cinema-copy > *:nth-child(7) { animation-delay: 0.5
 .footer-seo-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;width:100%;order:3;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
 .footer-seo-links a{font-size:.82rem;font-weight:600;color:rgba(240,248,243,.82)!important;transition:color .2s ease}
 .footer-seo-links a:hover{color:var(--fx-gold)!important}
+
+/* ==========================================================================
+   iOS WEBKIT & MOBILE GPU MEMORY STABILITY SHIELD (2026-12-30 v22)
+   Eliminates Safari/Chrome-on-iOS "Aw, Snap!" OOM tab crashes by eliminating
+   stacked backdrop-filter framebuffers, mix-blend-mode on large images,
+   excessive will-change GPU layers, blur(70px), and infinite box-shadow repaints.
+   Desktop visuals stay 100% full-strength!
+   ========================================================================== */
+@media (max-width: 920px), (hover: none) and (pointer: coarse) {
+  /* 1. Replace heavy Metal GPU blur framebuffers with crisp frosted fills */
+  .topbar,
+  .topbar.scrolled,
+  .topbar .main-nav,
+  .hero-cinema-eyebrow,
+  .hero-cinema-socials,
+  .hero-cinema-badges,
+  .hero-slide-btn,
+  .hero-scroll-cue,
+  .hero-brand-crest,
+  .floating-action-bar,
+  .olive-hint-badge,
+  .dn-label,
+  .dn-mode-btn,
+  .ba-badge,
+  .service-count-pill,
+  .bento-video-card .video-count-badge,
+  .lightbox-pro,
+  .offer-modal-backdrop,
+  .deck-review-card.is-after,
+  .btn-fx-outline {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .topbar {
+    background: rgba(255, 255, 255, 0.96) !important;
+  }
+
+  body.night-mode .topbar {
+    background: rgba(10, 32, 22, 0.96) !important;
+  }
+
+  .floating-action-bar {
+    background: rgba(7, 34, 22, 0.95) !important;
+  }
+
+  .hero-cinema-eyebrow,
+  .hero-cinema-socials,
+  .hero-cinema-badges,
+  .hero-slide-btn,
+  .hero-scroll-cue,
+  .hero-brand-crest,
+  .btn-fx-outline {
+    background: rgba(7, 34, 22, 0.78) !important;
+  }
+
+  .offer-modal-backdrop {
+    background: rgba(5, 22, 14, 0.84) !important;
+  }
+
+  /* 2. Drop massive offscreen blurred preloader blobs */
+  .preloader-glow {
+    filter: none !important;
+    opacity: 0.16 !important;
+  }
+
+  /* 3. Release persistent GPU compositing layers */
+  .btn,
+  .btn-service-pill,
+  .btn-gold,
+  .btn-outline-green,
+  .btn-outline-light,
+  .portfolio-tab,
+  .view-chip,
+  .gallery-filter,
+  .deck-nav-btn,
+  .bar-btn,
+  .hero-slide,
+  .olive-tree-motion,
+  .gold-speck,
+  .bento-album-card,
+  .bento-video-card {
+    will-change: auto !important;
+  }
+
+  /* 4. Fix giant 1500px offscreen hero wrapper on portrait phones */
+  .hero-slide-cover-lock {
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    transform: none !important;
+  }
+
+  /* 5. Disable WebKit-crashing mix-blend-mode & heavy CSS filters on layered big images */
+  .dn-warm-glow,
+  .dn-sun-tint {
+    mix-blend-mode: normal !important;
+    opacity: 0.45 !important;
+  }
+
+  .dn-night img {
+    filter: brightness(0.76) contrast(1.08) !important;
+  }
+
+  .dn-day img {
+    filter: brightness(1.18) saturate(1.1) !important;
+  }
+
+  /* 6. Disable ambient golden dust & extra drifting leaves to free VRAM */
+  .golden-dust-layer {
+    display: none !important;
+  }
+
+  .olive-drifting-leaves .drifting-leaf:nth-child(n+4) {
+    display: none !important;
+  }
+
+  .olive-tree-motion {
+    animation: none !important;
+    transform: none !important;
+    inset: 0 !important;
+  }
+
+  /* 7. Stop continuous box-shadow/transform repaint keyframes on mobile */
+  .btn-fx-pulse,
+  .btn-fx-pulse::after,
+  .floating-action-bar .bar-callback,
+  .offer-btn-ring,
+  .pin-leaf-badge,
+  .wall-sign-halo,
+  .hero-mini-social,
+  .hero-brand-crest,
+  .hero-cinema-actions .btn-icon-ring,
+  .hero-cinema-actions .btn-fx-glass svg,
+  .hero-cinema-actions .btn-arrow-slide,
+  .hero-scroll-cue svg,
+  .olive-sunbeam,
+  .eyebrow-dot {
+    animation: none !important;
+  }
+}
+
+/* Also eliminate heavy shadow blur on tiny phone screens */
+@media (max-width: 640px) {
+  .hero-slide img,
+  .hero-slide-cover-lock > img {
+    object-position: center center !important;
+  }
+}

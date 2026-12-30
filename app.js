@@ -475,7 +475,7 @@ function getCategoryTitle(categoryId) {
 
 function imageMarkup(src, alt) {
   const safeSrc = escapeHtml(safeUrl(src || placeholderCardSvg, placeholderCardSvg));
-  return `<img src="${safeSrc}" alt="${escapeHtml(alt)}" loading="lazy" onerror="this.src='${placeholderCardSvg}'" />`;
+  return `<img src="${safeSrc}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" onerror="this.src='${placeholderCardSvg}'" />`;
 }
 
 /* ==========================================================================
@@ -1455,9 +1455,9 @@ function renderVideos() {
       const isVertical = v.orientation === "vertical";
       const thumbMarkup = v.image
         ? imageMarkup(v.image, v.title)
-        : v.videoFile
+        : v.videoFile && !window.matchMedia?.("(pointer: coarse)").matches && window.innerWidth > 920
           ? `<video class="video-poster-preview" src="${escapeHtml(safeUrl(v.videoFile))}#t=0.5" muted playsinline preload="metadata"></video>`
-          : `<img src="assets/hero-garden-1.jpg" alt="${escapeHtml(v.title)}" loading="lazy" />`;
+          : `<img src="assets/hero-garden-1.webp" alt="${escapeHtml(v.title)}" loading="lazy" decoding="async" />`;
 
       return `
         <article class="video-card bento-video-card reveal ${isVertical ? "is-vertical" : "is-horizontal"} ${hasPlayable ? "is-playable" : ""}" data-video-index="${idx}">
@@ -2997,7 +2997,8 @@ function bindEvents() {
       };
 
       const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      if (!document.startViewTransition || reduced) {
+      const isMobileOrIOS = window.innerWidth <= 920 || /iPad|iPhone|iPod/.test(navigator.userAgent) || window.matchMedia?.("(pointer: coarse)").matches;
+      if (!document.startViewTransition || reduced || isMobileOrIOS) {
         applyToggle();
         return;
       }
@@ -4368,6 +4369,7 @@ function initSmartWhatsAppEngine() {
 
 function initParallaxEngine() {
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.innerWidth <= 920 || window.matchMedia?.("(pointer: coarse)").matches) return;
   const heroSlides = $("#heroCinemaSlides");
   const treePhoto = $(".olive-tree-photo");
   if (!heroSlides && !treePhoto) return;
@@ -4398,8 +4400,10 @@ function initParallaxEngine() {
 
 function initGoldenDustEngine() {
   const layers = $$(".golden-dust-layer");
-  if (!layers.length || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  const count = window.innerWidth <= 640 ? 9 : 14;
+  if (!layers.length) return;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.innerWidth <= 920 || window.matchMedia?.("(pointer: coarse)").matches) return;
+  const count = 12;
   layers.forEach((layer) => {
     if (layer.dataset.ready === "1") return;
     layer.dataset.ready = "1";
