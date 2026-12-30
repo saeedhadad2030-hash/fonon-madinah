@@ -5747,7 +5747,6 @@ function initInteractiveEnginesOnce() {
   initScrollSpyEngine();
   initTimeGreetingEngine();
   initStoriesPlayerEngine();
-  initAmbientWaterfallAudio();
   initMoodboardEngine();
   initGoldenDustEngine();
   initSpotlightEngine();
