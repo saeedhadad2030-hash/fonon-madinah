@@ -14744,3 +14744,177 @@ body.night-mode .story-label {
     transition: transform 0.12s ease !important;
   }
 }
+
+/* ==========================================================================
+   FLOATING DOCK REDESIGN, Z-INDEX & STORIES SAFE-AREA FIX (2026-12-30 v24)
+   1. Stories/Lightbox/Modals always render ABOVE floating dock & offer button
+   2. Hide floating dock & corner button cleanly when fullscreen Story/Lightbox opens
+   3. Redesign floating dock into a sleek, slim, compact luxury capsule
+   4. Eliminate duplicate overlapping corner-offer-btn on mobile
+   ========================================================================== */
+
+/* 1. Strict Modal Layer Hierarchy */
+.floating-action-bar {
+  z-index: 900 !important;
+}
+
+.corner-offer-btn {
+  z-index: 890 !important;
+}
+
+.article-modal {
+  z-index: 9970 !important;
+}
+
+.video-modal {
+  z-index: 9975 !important;
+}
+
+.lightbox {
+  z-index: 9980 !important;
+}
+
+.offer-modal {
+  z-index: 9985 !important;
+}
+
+.story-player-modal {
+  z-index: 9990 !important;
+}
+
+/* Hide floating overlays completely while a fullscreen Story or Lightbox is open */
+html.lb-open-lock .floating-action-bar,
+html.lb-open-lock .corner-offer-btn {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate(-50%, 24px) !important;
+}
+
+/* Top & bottom safe gradient scrims inside Stories player */
+.story-topbar {
+  top: max(22px, calc(env(safe-area-inset-top) + 16px)) !important;
+}
+
+.story-progress-bars {
+  top: max(10px, env(safe-area-inset-top)) !important;
+}
+
+.story-player-shell::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 112px;
+  z-index: 5;
+  background: linear-gradient(180deg, rgba(4, 19, 12, 0.78) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.story-bottom-bar {
+  padding: 36px 16px max(22px, calc(env(safe-area-inset-bottom) + 14px)) !important;
+}
+
+/* 2. Sleek Redesigned Floating Action Dock (slim, airy, zero bulk!) */
+.floating-action-bar {
+  width: fit-content !important;
+  max-width: calc(100% - 20px) !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px)) !important;
+  transform: translate(-50%, 16px) !important;
+  padding: 5px !important;
+  gap: 5px !important;
+  border-radius: 999px !important;
+  background: rgba(8, 34, 23, 0.96) !important;
+  border: 1px solid rgba(229, 185, 58, 0.42) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.floating-action-bar.is-visible {
+  transform: translate(-50%, 0) !important;
+}
+
+.floating-action-bar .bar-btn {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+  gap: 6px !important;
+  box-shadow: none !important;
+}
+
+/* Call: calm subtle dark emerald */
+.floating-action-bar .bar-call {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #f4fbf6 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.floating-action-bar .bar-call:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+
+/* WhatsApp: vibrant primary hero button */
+.floating-action-bar .bar-whatsapp {
+  background: #16a34a !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.38) !important;
+}
+
+.floating-action-bar .bar-whatsapp svg {
+  color: #ffffff !important;
+}
+
+.floating-action-bar .bar-whatsapp:hover {
+  background: #15803d !important;
+}
+
+/* Free Inspection: crisp gold pill */
+.floating-action-bar .bar-callback {
+  background: linear-gradient(135deg, #f6d565, var(--fx-gold)) !important;
+  color: #072719 !important;
+  border: 0 !important;
+}
+
+/* Scroll-to-top progress ring: sleek 38px circle */
+.floating-action-bar .bar-top {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+}
+
+/* Hide duplicate floating corner button on phones & small tablets (already in dock!) */
+@media (max-width: 760px) {
+  .corner-offer-btn {
+    display: none !important;
+  }
+
+  .floating-action-bar .bar-btn {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 11px !important;
+    font-size: 0.76rem !important;
+    gap: 5px !important;
+  }
+
+  .floating-action-bar .bar-top {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+  }
+}
+
+/* On desktop keep corner button cleanly tucked well above the dock */
+@media (min-width: 761px) {
+  .corner-offer-btn {
+    bottom: 84px !important;
+    right: 24px !important;
+  }
+}
