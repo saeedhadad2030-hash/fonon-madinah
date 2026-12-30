@@ -217,7 +217,7 @@
     <!-- Preload flagship LCP hero image for instant first paint -->
     <link rel="preload" as="image" href="assets/hero-garden-1.webp" type="image/webp" fetchpriority="high" />
 
-    <link rel="stylesheet" href="styles.css?v=20261230-19" />
+    <link rel="stylesheet" href="styles.css?v=20261230-20" />
   </head>
   <body>
     <!-- شريط تقدم التمرير العلوي -->
@@ -1556,6 +1556,36 @@
       </div>
     </div>
 
+    <!-- زر عرض المعاينة المجانية الجانبي الأنيق -->
+    <button class="corner-offer-btn" id="cornerOfferBtn" type="button" aria-label="عرض المعاينة المجانية" title="معاينة مجانية">
+      <span class="offer-btn-ring" aria-hidden="true"></span>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+      <span class="offer-btn-label">معاينة مجانية</span>
+    </button>
+
+    <!-- نافذة عرض المعاينة المجانية السريعة -->
+    <div class="offer-modal" id="offerModal" aria-hidden="true">
+      <div class="offer-modal-backdrop" id="closeOfferBackdrop"></div>
+      <div class="offer-modal-card" role="dialog" aria-modal="true" aria-labelledby="offerModalTitle">
+        <button class="round-close" id="closeOfferBtn" type="button" aria-label="إغلاق">×</button>
+        <div class="offer-modal-badge">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <p class="offer-modal-eyebrow">بدون أي التزام مالي</p>
+        <h2 id="offerModalTitle">معاينة ميدانية مجانية وتصور أولي لمساحتك</h2>
+        <p class="offer-modal-desc">نصلك في أحياء المدينة المنورة لرفع المقاسات بدقة ومناقشة أفضل تصميم للحديقة أو الحوش أو السطح أو البلاط بما يناسب ميزانيتك.</p>
+        <ul class="offer-modal-perks">
+          <li>رفع المقاسات ودراسة الإضاءة والظل مجاناً</li>
+          <li>اقتراح خامات تتحمل حرارة شمس المدينة</li>
+          <li>جدول تنفيذ واضح وضمان بعد التسليم</li>
+        </ul>
+        <div class="offer-modal-actions">
+          <a class="btn btn-gold" id="offerModalWa" href="https://wa.me/966541501032" target="_blank" rel="noopener noreferrer">احجز عبر واتساب</a>
+          <a class="btn btn-outline-light" id="offerModalCall" href="tel:0541501032">اتصال مباشر</a>
+        </div>
+      </div>
+    </div>
+
     <!-- شريط التواصل السريع الثابت (Smart Floating Action Bar) -->
     <div class="floating-action-bar" id="floatingActionBar" aria-label="شريط التواصل السريع">
       <a class="bar-btn bar-call" id="barCallBtn" href="#">
@@ -1629,6 +1659,6 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
     <script defer src="supabase-config.js"></script>
 
-    <script defer src="app.js?v=20261230-19"></script>
+    <script defer src="app.js?v=20261230-20"></script>
   </body>
 </html>

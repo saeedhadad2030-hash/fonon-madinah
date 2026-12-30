@@ -13945,3 +13945,285 @@ body,
     font-size: 0.7rem !important;
   }
 }
+
+/* ==========================================================================
+   MOTION UPGRADES PACK (2026-12-30 v20)
+   #1 Circular View-Transition Theme Wipe
+   #2 Apple-TV 3D Tilt & Glossy Glare on Albums/Videos
+   #3 Staggered Hero Curtain Reveal after Preloader
+   #4 Silent Live Video Hover Preview
+   #6 Sleek Corner Floating Free-Inspection Badge & Modal
+   ========================================================================== */
+
+/* #1 Circular View-Transition Support */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* #2 Glossy Specular Glare for 3D Tilting Album & Video Cards */
+.bento-album-card::after,
+.bento-video-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.24),
+    rgba(229, 185, 58, 0.08) 38%,
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.bento-album-card.is-tilting::after,
+.bento-video-card.is-tilting::after {
+  opacity: 1;
+}
+
+.bento-album-card.is-tilting,
+.bento-video-card.is-tilting {
+  transition: box-shadow 0.25s ease !important;
+  will-change: transform;
+}
+
+/* #3 Staggered Cinematic Hero Curtain Reveal */
+@keyframes fxHeroRise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body.hero-reveal-ready .hero-cinema-copy > * {
+  animation: fxHeroRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.hero-reveal-ready .hero-cinema-copy > *:nth-child(1) { animation-delay: 0.04s; }
+body.hero-reveal-ready .hero-cinema-copy > *:nth-child(2) { animation-delay: 0.12s; }
+body.hero-reveal-ready .hero-cinema-copy > *:nth-child(3) { animation-delay: 0.2s; }
+body.hero-reveal-ready .hero-cinema-copy > *:nth-child(4) { animation-delay: 0.28s; }
+body.hero-reveal-ready .hero-cinema-copy > *:nth-child(5) { animation-delay: 0.36s; }
+body.hero-reveal-ready .hero-cinema-copy > *:nth-child(6) { animation-delay: 0.44s; }
+body.hero-reveal-ready .hero-cinema-copy > *:nth-child(7) { animation-delay: 0.52s; }
+
+/* #4 Silent Hover Video Preview Layer */
+.video-hover-preview {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  animation: fxVideoFadeIn 0.25s ease both;
+}
+
+@keyframes fxVideoFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* #6 Corner Floating Free-Inspection Badge & Modal */
+.corner-offer-btn {
+  position: fixed;
+  bottom: 86px;
+  right: 20px;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 240, 179, 0.72);
+  background: linear-gradient(135deg, #f6d565 0%, var(--fx-gold) 65%, #cf9d20 100%);
+  color: #082b1b;
+  font-family: var(--fx-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 14px 32px rgba(9, 43, 27, 0.32);
+  opacity: 0;
+  transform: translateY(18px) scale(0.92);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.corner-offer-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.corner-offer-btn:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 18px 38px rgba(229, 185, 58, 0.45);
+}
+
+.offer-btn-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 2px solid rgba(229, 185, 58, 0.65);
+  animation: fxOfferRing 2.6s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes fxOfferRing {
+  0% { transform: scale(1); opacity: 0.75; }
+  80%, 100% { transform: scale(1.18, 1.38); opacity: 0; }
+}
+
+/* Offer Modal */
+.offer-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.offer-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.offer-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 22, 14, 0.68);
+  backdrop-filter: blur(8px);
+}
+
+.offer-modal-card {
+  position: relative;
+  z-index: 2;
+  width: min(460px, 100%);
+  padding: 32px 26px 26px;
+  border-radius: 28px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 80% 10%, rgba(229, 185, 58, 0.2) 0%, transparent 45%),
+    linear-gradient(155deg, #0f5234 0%, #072618 100%);
+  border: 1.5px solid rgba(229, 185, 58, 0.5);
+  color: #ffffff;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+  transform: translateY(16px) scale(0.95);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.offer-modal.is-open .offer-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.offer-modal-card .round-close {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.offer-modal-badge {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--fx-gold);
+  color: var(--fx-emerald-deep);
+  box-shadow: 0 10px 26px rgba(229, 185, 58, 0.36);
+}
+
+.offer-modal-eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--fx-gold-soft);
+}
+
+.offer-modal-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.38rem;
+  line-height: 1.38;
+  color: #ffffff;
+}
+
+.offer-modal-desc {
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: rgba(235, 246, 238, 0.86);
+}
+
+.offer-modal-perks {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  text-align: right;
+  display: grid;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.offer-modal-perks li::before {
+  content: "✓";
+  color: var(--fx-gold);
+  margin-inline-end: 8px;
+  font-weight: 800;
+}
+
+.offer-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .corner-offer-btn {
+    bottom: 76px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .offer-btn-label {
+    display: none;
+  }
+
+  .offer-modal-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.hero-reveal-ready .hero-cinema-copy > *,
+  .offer-btn-ring {
+    animation: none !important;
+  }
+}

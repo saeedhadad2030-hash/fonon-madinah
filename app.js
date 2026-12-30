@@ -889,9 +889,13 @@ function updateContactLinks() {
     if (span) span.textContent = hasGallery ? "اكتشف أعمالنا" : "احسب تكلفة حديقتك";
   }
 
-  ["#whatsappButton", "#whatsappFooter", "#barWhatsappBtn", "#servicesCtaWa", "#grassVerdictWa"].forEach((sel) => {
+  ["#whatsappButton", "#whatsappFooter", "#barWhatsappBtn", "#servicesCtaWa", "#grassVerdictWa", "#offerModalWa"].forEach((sel) => {
     const el = $(sel);
     if (el) el.href = wa;
+  });
+  ["#callButton", "#callFooter", "#barCallBtn", "#offerModalCall"].forEach((sel) => {
+    const el = $(sel);
+    if (el) el.href = tel;
   });
   const distWa = $("#districtLiveWa");
   if (distWa && !distWa.dataset.customArea) {
@@ -2982,13 +2986,48 @@ function bindEvents() {
     }
   });
 
-  /* Night Mode Toggle (icon button — CSS swaps moon/sun SVG) */
+  /* Night Mode Toggle with Circular View-Transition Wipe */
   const nightToggle = $("#nightToggle");
   if (nightToggle) {
     nightToggle.addEventListener("click", () => {
-      const isNight = document.body.classList.toggle("night-mode");
-      nightToggle.setAttribute("aria-pressed", isNight ? "true" : "false");
-      nightToggle.title = isNight ? "الوضع النهاري" : "الإضاءة الليلية";
+      const applyToggle = () => {
+        const isNight = document.body.classList.toggle("night-mode");
+        nightToggle.setAttribute("aria-pressed", isNight ? "true" : "false");
+        nightToggle.title = isNight ? "الوضع النهاري" : "الإضاءة الليلية";
+      };
+
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      if (!document.startViewTransition || reduced) {
+        applyToggle();
+        return;
+      }
+
+      const rect = nightToggle.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      const transition = document.startViewTransition(applyToggle);
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 580,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+        })
+        .catch(() => {});
     });
   }
 
@@ -3909,6 +3948,7 @@ function initPreloaderEngine() {
     window.setTimeout(() => {
       preloader.classList.add("is-done");
       document.documentElement.classList.remove("preloader-lock");
+      document.body.classList.add("hero-reveal-ready");
       window.setTimeout(() => preloader.remove(), 900);
     }, reduced ? 80 : 380);
   }
@@ -4401,6 +4441,99 @@ function initSpotlightEngine() {
   }, { passive: true });
 }
 
+function initAlbumTiltAndGlareEngine() {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  if (!window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return;
+
+  const selector = ".bento-album-card, .bento-video-card";
+  document.addEventListener("pointermove", (e) => {
+    const card = e.target.closest(selector);
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const py = (e.clientY - rect.top) / Math.max(1, rect.height);
+    const rotY = (px - 0.5) * 9;
+    const rotX = (0.5 - py) * 8;
+    card.style.setProperty("--glare-x", `${(px * 100).toFixed(1)}%`);
+    card.style.setProperty("--glare-y", `${(py * 100).toFixed(1)}%`);
+    card.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-5px)`;
+    card.classList.add("is-tilting");
+  }, { passive: true });
+
+  document.addEventListener("pointerout", (e) => {
+    const card = e.target.closest(selector);
+    if (!card || card.contains(e.relatedTarget)) return;
+    card.style.transform = "";
+    card.classList.remove("is-tilting");
+  }, { passive: true });
+}
+
+function initVideoHoverPreviewEngine() {
+  if (!window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return;
+  let activePreview = null;
+
+  const stopPreview = () => {
+    if (!activePreview) return;
+    activePreview.pause();
+    activePreview.remove();
+    activePreview = null;
+  };
+
+  document.addEventListener("pointerenter", (e) => {
+    const card = e.target.closest?.(".bento-video-card.is-playable");
+    if (!card) return;
+    const idx = Number(card.dataset.videoIndex);
+    const data = siteData.videos?.[idx];
+    if (!data?.videoFile) return;
+    const frame = card.querySelector(".video-media-frame");
+    if (!frame) return;
+
+    stopPreview();
+    const vid = document.createElement("video");
+    vid.className = "video-hover-preview";
+    vid.src = safeUrl(data.videoFile);
+    vid.muted = true;
+    vid.loop = true;
+    vid.playsInline = true;
+    vid.preload = "auto";
+    frame.appendChild(vid);
+    activePreview = vid;
+    vid.play().catch(() => {});
+  }, true);
+
+  document.addEventListener("pointerleave", (e) => {
+    const card = e.target.closest?.(".bento-video-card.is-playable");
+    if (card && !card.contains(e.relatedTarget)) stopPreview();
+  }, true);
+}
+
+function initCornerOfferEngine() {
+  const btn = $("#cornerOfferBtn");
+  const modal = $("#offerModal");
+  const closeBtn = $("#closeOfferBtn");
+  const backdrop = $("#closeOfferBackdrop");
+  if (!btn || !modal) return;
+
+  const open = () => {
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+  };
+  const close = () => {
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+  };
+
+  btn.addEventListener("click", open);
+  closeBtn?.addEventListener("click", close);
+  backdrop?.addEventListener("click", close);
+  window.addEventListener("scroll", () => {
+    btn.classList.toggle("is-visible", window.scrollY > 360);
+  }, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("is-open")) close();
+  });
+}
+
 function initInteractiveEnginesOnce() {
   if (enginesInitialized) return;
   enginesInitialized = true;
@@ -4409,6 +4542,9 @@ function initInteractiveEnginesOnce() {
   initScrollSpyEngine();
   initGoldenDustEngine();
   initSpotlightEngine();
+  initAlbumTiltAndGlareEngine();
+  initVideoHoverPreviewEngine();
+  initCornerOfferEngine();
   initDayNightEngine();
   initDesignQuizEngine();
   initInteractiveDistrictsEngine();
