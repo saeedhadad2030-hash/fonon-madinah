@@ -14918,3 +14918,36 @@ html.lb-open-lock .corner-offer-btn {
     right: 24px !important;
   }
 }
+
+/* Restore .corner-offer-btn cleanly ABOVE slim dock on mobile & guarantee dock visibility (2026-12-30 v25) */
+.floating-action-bar.is-visible {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  display: inline-flex !important;
+  transform: translate(-50%, 0) !important;
+}
+
+@media (max-width: 760px) {
+  .corner-offer-btn {
+    display: inline-flex !important;
+    width: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    align-items: center !important;
+    right: 12px !important;
+    bottom: max(68px, calc(env(safe-area-inset-bottom) + 60px)) !important;
+  }
+
+  .corner-offer-btn.is-visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateY(0) scale(1) !important;
+  }
+
+  .corner-offer-btn .offer-btn-label {
+    display: none !important;
+  }
+}
