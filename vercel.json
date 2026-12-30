@@ -24,7 +24,7 @@
       ]
     },
     {
-      "source": "/(styles\\.css|app\\.js|supabase-config\\.js)",
+      "source": "/(styles\\.css|styles\\.min\\.css|landing\\.css|app\\.js|app\\.min\\.js|supabase-config\\.js)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
