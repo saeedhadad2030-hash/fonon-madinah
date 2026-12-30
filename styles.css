@@ -15472,3 +15472,907 @@ body.night-mode .mb-chip:not(.is-active) {
     height: 18px;
   }
 }
+
+
+/* ==========================================================================
+   CROSS-PLATFORM MOBILE APP UPGRADES (ANDROID + iOS + IPAD + DESKTOP)
+   Zero heavy backdrop-filter / mix-blend-mode for 60fps WebKit & Chrome
+   ========================================================================== */
+
+/* 1. Seamless Infinite Marquee Ticker */
+.offer-band {
+  overflow: hidden !important;
+  direction: ltr;
+}
+.offer-band .marquee {
+  display: flex !important;
+  width: max-content !important;
+  white-space: nowrap !important;
+  animation: fononMarqueeLoop 34s linear infinite !important;
+  gap: 0 !important;
+}
+.offer-band .marquee span {
+  direction: rtl;
+  display: inline-flex !important;
+  align-items: center;
+  flex-shrink: 0;
+  padding-inline: 22px;
+}
+@keyframes fononMarqueeLoop {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.offer-band:hover .marquee {
+  animation-play-state: paused !important;
+}
+
+/* 2. PWA Smart Install Button in Topbar */
+.pwa-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 185, 58, 0.55);
+  background: #0d462e;
+  color: #f6e29c;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.2s ease;
+  white-space: nowrap;
+}
+.pwa-install-btn[hidden] {
+  display: none !important;
+}
+.pwa-install-btn:active {
+  transform: scale(0.94);
+}
+@media (max-width: 640px) {
+  .pwa-install-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .pwa-install-label {
+    display: none;
+  }
+}
+
+/* 3. Swipeable Service Deck on Mobile (Android + iPhone) */
+.services-mobile-toolbar {
+  display: none;
+}
+.services-swipe-dots {
+  display: none;
+}
+@media (max-width: 768px) {
+  .services-mobile-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 auto 12px;
+    max-width: 100%;
+    padding-inline: 2px;
+  }
+  .svc-mode-btn {
+    border: 1px solid rgba(15, 79, 50, 0.25);
+    background: #ffffff;
+    color: #0f4f32;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  body.night-mode .svc-mode-btn {
+    background: #13281f;
+    border-color: rgba(229, 185, 58, 0.3);
+    color: #f5da7d;
+  }
+  .categories-grid.is-swipe-mobile {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 14px !important;
+    padding: 6px 4px 14px !important;
+    scrollbar-width: none;
+  }
+  .categories-grid.is-swipe-mobile::-webkit-scrollbar {
+    display: none;
+  }
+  .categories-grid.is-swipe-mobile > .service-zigzag-row {
+    flex: 0 0 84% !important;
+    max-width: 84% !important;
+    scroll-snap-align: center;
+    margin: 0 !important;
+    padding: 14px !important;
+    border-radius: 22px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 79, 50, 0.12);
+    box-shadow: 0 8px 24px rgba(10, 42, 27, 0.08);
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  body.night-mode .categories-grid.is-swipe-mobile > .service-zigzag-row {
+    background: #12261e;
+    border-color: rgba(229, 185, 58, 0.18);
+  }
+  .categories-grid.is-swipe-mobile .service-zigzag-media {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .categories-grid.is-swipe-mobile .service-media-frame {
+    aspect-ratio: 4 / 3 !important;
+    height: auto !important;
+  }
+  .categories-grid.is-swipe-mobile .service-offset-card {
+    display: none !important;
+  }
+  .categories-grid.is-swipe-mobile .service-zigzag-body {
+    width: 100% !important;
+    padding: 0 !important;
+    text-align: right;
+  }
+  .services-swipe-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0 22px;
+  }
+  .services-swipe-dots[hidden] {
+    display: none !important;
+  }
+  .svc-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(15, 79, 50, 0.22);
+    transition: width 0.25s ease, background 0.25s ease;
+    border: 0;
+    padding: 0;
+  }
+  .svc-dot.is-active {
+    width: 22px;
+    background: #d8aa27;
+  }
+  body.night-mode .svc-dot {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  body.night-mode .svc-dot.is-active {
+    background: #e5b93a;
+  }
+}
+
+/* 4. Architectural Clip-Path Curtain Reveal (GPU-light, safe on iOS & Android) */
+.service-media-frame.is-curtain,
+.bento-album-card.is-curtain {
+  clip-path: inset(0 0 0 0 round 20px);
+  transition: clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s ease;
+}
+.service-zigzag-row:not(.is-visible) .service-media-frame {
+  clip-path: inset(8% 0 0 0 round 20px);
+}
+.service-zigzag-row.is-visible .service-media-frame {
+  clip-path: inset(0 0 0 0 round 20px);
+}
+
+/* 5. Video Category Filter Chips + NEW Badge + Heart Favorite Buttons */
+.video-filters {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px 2px 14px;
+  margin-bottom: 6px;
+}
+.video-filters::-webkit-scrollbar {
+  display: none;
+}
+.video-filter-chip {
+  flex: 0 0 auto;
+  border: 1px solid rgba(15, 79, 50, 0.2);
+  background: #ffffff;
+  color: #134a31;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.16s ease;
+}
+.video-filter-chip.is-active {
+  background: #0f4f32;
+  color: #f6e29c;
+  border-color: #0f4f32;
+}
+.video-filter-chip:active {
+  transform: scale(0.95);
+}
+body.night-mode .video-filter-chip {
+  background: #12261e;
+  color: #e4f3e9;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+body.night-mode .video-filter-chip.is-active {
+  background: #e5b93a;
+  color: #0b2419;
+  border-color: #e5b93a;
+}
+
+.video-new-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  background: linear-gradient(135deg, #f3ce5e, #c99714);
+  color: #0b2419;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+.media-fav-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(9, 28, 19, 0.78);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s ease, background 0.2s ease, color 0.2s ease;
+}
+.media-fav-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.media-fav-btn.is-saved {
+  background: #d9384a;
+  border-color: #ff8e9b;
+  color: #ffffff;
+}
+.media-fav-btn.is-saved svg {
+  fill: currentColor;
+}
+.media-fav-btn:active {
+  transform: scale(0.84);
+}
+.gallery-thumb {
+  position: relative;
+}
+.video-card .video-count-badge {
+  top: 10px !important;
+  left: auto !important;
+  right: 52px !important;
+}
+.video-card .video-new-badge {
+  left: 10px !important;
+  right: auto !important;
+}
+
+.portfolio-tab-badge.is-fav {
+  background: rgba(217, 56, 74, 0.15);
+  color: #c6283a;
+}
+body.night-mode .portfolio-tab-badge.is-fav {
+  background: rgba(217, 56, 74, 0.28);
+  color: #ff9eaa;
+}
+.portfolio-fav-tab.has-items svg {
+  fill: #d9384a;
+  stroke: #d9384a;
+}
+
+/* Lightbox Quick Actions (Fav + Share + Order) */
+.lightbox-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lb-icon-action {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s ease, background 0.2s ease;
+}
+.lb-icon-action.is-saved {
+  background: #d9384a;
+  border-color: #ff9eaa;
+}
+.lb-icon-action.is-saved svg {
+  fill: currentColor;
+}
+.lb-icon-action:active {
+  transform: scale(0.9);
+}
+
+/* 6. TikTok/Reels Fullscreen Vertical Reel Viewer (Android + iPhone) */
+.reel-viewer-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9992;
+  background: #050b08;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y;
+}
+.reel-viewer-modal.is-open {
+  display: flex;
+}
+.reel-viewer-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  max-width: 480px;
+  background: #050b08;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.reel-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 12px) 14px 16px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.72), transparent);
+}
+.reel-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(10, 26, 18, 0.78);
+  color: #ffffff;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.reel-counter {
+  color: #f6e29c;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(10, 26, 18, 0.75);
+  border: 1px solid rgba(229, 185, 58, 0.35);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+.reel-brand-chip {
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0.9;
+}
+.reel-stage {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  background: #050b08;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+.reel-stage.is-switching-up {
+  transform: translateY(-28px);
+  opacity: 0.35;
+}
+.reel-stage.is-switching-down {
+  transform: translateY(28px);
+  opacity: 0.35;
+}
+.reel-stage video,
+.reel-stage iframe {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  background: #050b08;
+}
+.reel-tap-toggle {
+  position: absolute;
+  inset: 60px 66px 130px 0;
+  background: transparent;
+  border: 0;
+  z-index: 4;
+  cursor: pointer;
+}
+.reel-pause-indicator {
+  position: absolute;
+  z-index: 5;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: rgba(10, 26, 18, 0.72);
+  border: 2px solid #e5b93a;
+  color: #f6e29c;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.reel-pause-indicator.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+.reel-swipe-hint {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  background: rgba(10, 26, 18, 0.8);
+  border: 1px solid rgba(229, 185, 58, 0.45);
+  color: #f6e29c;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.reel-swipe-hint.is-hidden {
+  opacity: 0;
+}
+.reel-side-rail {
+  position: absolute;
+  left: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 128px);
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.reel-rail-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: rgba(8, 22, 16, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  width: 48px;
+  padding: 9px 0 7px;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.2s ease;
+}
+.reel-rail-btn.is-saved {
+  background: #d9384a;
+  border-color: #ff9eaa;
+}
+.reel-rail-btn.is-saved svg {
+  fill: currentColor;
+}
+.reel-rail-btn:active {
+  transform: scale(0.88);
+}
+.reel-desktop-nav {
+  display: none;
+}
+@media (min-width: 720px) {
+  .reel-viewer-shell {
+    height: min(92vh, 860px);
+    border-radius: 26px;
+    border: 1px solid rgba(229, 185, 58, 0.28);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  }
+  .reel-desktop-nav {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 7;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .reel-nav-arrow {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(229, 185, 58, 0.45);
+    background: rgba(10, 28, 20, 0.84);
+    color: #f6e29c;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+}
+.reel-bottom-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 7;
+  padding: 28px 16px calc(env(safe-area-inset-bottom) + 14px);
+  background: linear-gradient(0deg, rgba(4, 10, 7, 0.92) 40%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.reel-caption-box {
+  padding-left: 62px;
+}
+.reel-new-tag {
+  display: inline-block;
+  background: #e5b93a;
+  color: #0b2419;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 5px;
+}
+.reel-new-tag[hidden] {
+  display: none !important;
+}
+.reel-caption-box h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  font-weight: 700;
+}
+.reel-wa-btn {
+  align-self: flex-start;
+}
+.reel-progress-track {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.reel-progress-track span {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: #e5b93a;
+  transition: width 0.12s linear;
+}
+
+/* 7. Favorites Modal & Floating Pill */
+.floating-fav-btn {
+  position: fixed;
+  left: 14px;
+  bottom: calc(env(safe-area-inset-bottom) + 74px);
+  z-index: 890;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 168, 178, 0.55);
+  background: #b8293b;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+.floating-fav-btn[hidden] {
+  display: none !important;
+}
+.floating-fav-btn b {
+  background: #ffffff;
+  color: #b8293b;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  padding-inline: 5px;
+}
+.floating-fav-btn:active {
+  transform: scale(0.93);
+}
+html.lb-open-lock .floating-fav-btn {
+  display: none !important;
+}
+
+.favorites-modal,
+.ios-install-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9993;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.favorites-modal.is-open,
+.ios-install-modal.is-open {
+  display: flex;
+}
+.favorites-backdrop,
+.ios-install-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 14, 10, 0.78);
+}
+.favorites-sheet {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 560px;
+  max-height: 84dvh;
+  background: #ffffff;
+  color: #102a1d;
+  border-radius: 24px 24px 0 0;
+  padding: 20px 18px calc(env(safe-area-inset-bottom) + 18px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
+}
+body.night-mode .favorites-sheet {
+  background: #0f221a;
+  color: #eef7f1;
+}
+@media (min-width: 680px) {
+  .favorites-modal,
+  .ios-install-modal {
+    align-items: center;
+    padding: 20px;
+  }
+  .favorites-sheet {
+    border-radius: 24px;
+  }
+}
+.favorites-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.favorites-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+.favorites-head small {
+  color: #53685c;
+  font-size: 0.78rem;
+}
+body.night-mode .favorites-head small {
+  color: #a9c5b4;
+}
+.favorites-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 2px;
+}
+.fav-empty {
+  text-align: center;
+  padding: 28px 14px;
+  color: #5c7065;
+  font-size: 0.88rem;
+}
+.fav-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 79, 50, 0.14);
+  background: #f6faf5;
+}
+body.night-mode .fav-row {
+  background: #142b21;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.fav-row img {
+  width: 58px;
+  height: 58px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.fav-row-info {
+  flex: 1;
+  min-width: 0;
+}
+.fav-row-info small {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #0f4f32;
+  background: rgba(15, 79, 50, 0.1);
+  padding: 1px 7px;
+  border-radius: 999px;
+  margin-bottom: 3px;
+}
+body.night-mode .fav-row-info small {
+  color: #f6e29c;
+  background: rgba(229, 185, 58, 0.18);
+}
+.fav-row-info strong {
+  display: block;
+  font-size: 0.83rem;
+  line-height: 1.4;
+  color: inherit;
+}
+.fav-remove-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(217, 56, 74, 0.12);
+  color: #c6283a;
+  font-size: 1.1rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.favorites-footer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.favorites-footer .btn-primary {
+  flex: 1;
+  justify-content: center;
+}
+.favorites-footer[hidden] {
+  display: none !important;
+}
+
+/* iOS Install Card */
+.ios-install-card {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 28px);
+  max-width: 390px;
+  background: #ffffff;
+  color: #102a1d;
+  border-radius: 24px;
+  padding: 26px 20px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: calc(env(safe-area-inset-bottom) + 18px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+}
+body.night-mode .ios-install-card {
+  background: #0f221a;
+  color: #eef7f1;
+}
+.ios-install-card h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+.ios-install-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #53685c;
+}
+body.night-mode .ios-install-card p {
+  color: #a9c5b4;
+}
+.ios-install-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: right;
+}
+.ios-install-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f4f8f3;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 0.84rem;
+}
+body.night-mode .ios-install-steps li {
+  background: #142b21;
+}
+.ios-install-steps strong {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #0f4f32;
+  color: #f6e29c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  flex-shrink: 0;
+}
+.ios-step-badge {
+  margin-right: auto;
+  background: rgba(15, 79, 50, 0.12);
+  color: #0f4f32;
+  font-weight: 800;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+body.night-mode .ios-step-badge {
+  background: rgba(229, 185, 58, 0.2);
+  color: #f6e29c;
+}
+
+/* Tactile Spring Tap across Android & iOS */
+@media (pointer: coarse) {
+  .btn:active,
+  .portfolio-tab:active,
+  .view-chip:active,
+  .district-btn:active,
+  .story-bubble:active,
+  .video-card:active {
+    transform: scale(0.96);
+    transition: transform 0.12s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-band .marquee {
+    animation: none !important;
+  }
+  .service-zigzag-row:not(.is-visible) .service-media-frame {
+    clip-path: none !important;
+  }
+}

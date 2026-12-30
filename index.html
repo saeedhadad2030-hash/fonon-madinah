@@ -222,7 +222,7 @@
     <!-- Preload flagship LCP hero image for instant first paint -->
     <link rel="preload" as="image" href="assets/hero-garden-1.webp" type="image/webp" fetchpriority="high" />
 
-    <link rel="stylesheet" href="styles.min.css?v=20261230-28" />
+    <link rel="stylesheet" href="styles.min.css?v=20261231-29" />
   </head>
   <body>
     <!-- شريط تقدم التمرير العلوي -->
@@ -270,6 +270,10 @@
         </a>
         <nav class="main-nav" id="mainNav" aria-label="التنقل الرئيسي"></nav>
         <div class="nav-actions">
+          <button class="pwa-install-btn" id="pwaInstallBtn" type="button" hidden aria-label="تثبيت التطبيق على جهازك" title="تثبيت التطبيق">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg>
+            <span class="pwa-install-label">تثبيت</span>
+          </button>
           <button class="night-toggle" id="nightToggle" type="button" aria-label="تبديل الإضاءة الليلية" title="الإضاءة الليلية">
             <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
@@ -398,12 +402,18 @@
           </a>
         </section>
 
-        <section class="offer-band">
+        <section class="offer-band" aria-label="مميزات فنون لتنسيق الحدائق">
           <div class="marquee">
             <span>نخدم المدينة المنورة وينبع البحر والعيص والعلا ومهد الذهب وبدر والحناكية</span>
             <span>معاينة مجانية بجميع أحياء المدينة</span>
-            <span>خامات مقاومة لحرارة الشمس والغبار</span>
+            <span>خامات مقاومة لحرارة الشمس والغبار (UV)</span>
             <span>تنفيذ حدائق الفلل والأحواش والاستراحات</span>
+            <span>تركيب البلاط والبورسلين بميزان الليزر والكلبسات</span>
+            <span aria-hidden="true">نخدم المدينة المنورة وينبع البحر والعيص والعلا ومهد الذهب وبدر والحناكية</span>
+            <span aria-hidden="true">معاينة مجانية بجميع أحياء المدينة</span>
+            <span aria-hidden="true">خامات مقاومة لحرارة الشمس والغبار (UV)</span>
+            <span aria-hidden="true">تنفيذ حدائق الفلل والأحواش والاستراحات</span>
+            <span aria-hidden="true">تركيب البلاط والبورسلين بميزان الليزر والكلبسات</span>
           </div>
         </section>
 
@@ -415,8 +425,8 @@
               <span>مشروع حديقة وحوش واستراحة</span>
             </div>
             <div class="counter-item reveal">
-              <strong>100%</strong>
-              <span>خامات مقاومة لحرارة المدينة</span>
+              <strong id="liveVideoCountStat">25</strong>
+              <span>مقطع تنفيذ حي ومباشر</span>
             </div>
             <div class="counter-item reveal">
               <strong>+8</strong>
@@ -424,7 +434,7 @@
             </div>
             <div class="counter-item reveal">
               <strong>100%</strong>
-              <span>رضا واستحسان العملاء</span>
+              <span>خامات مقاومة لحرارة المدينة</span>
             </div>
           </div>
         </section>
@@ -444,7 +454,13 @@
             <h2>مساحات خارجية <span class="accent-swoosh">مفصّلة لذوقك</span></h2>
             <p class="heading-sub">من تخطيط الأرض وحتى إضاءة المساء — ننفّذ كل عنصر بخامات تتحمّل حرارة المدينة المنورة وضمان واضح بعد التسليم.</p>
           </div>
-          <div class="categories-grid services-zigzag-list" id="categoriesGrid"></div>
+          <div class="services-mobile-toolbar" id="servicesMobileToolbar" aria-label="طريقة عرض الخدمات على الجوال">
+            <button class="svc-mode-btn is-active" id="servicesToggleBtn" type="button" data-services-view="swipe">
+              <span>عرض الكل</span>
+            </button>
+          </div>
+          <div class="categories-grid services-zigzag-list is-swipe-mobile" id="categoriesGrid"></div>
+          <div class="services-swipe-dots" id="servicesSwipeDots" aria-hidden="true"></div>
           <div class="services-cta-banner reveal">
             <div class="services-cta-copy">
               <strong>عندك حوش أو سطح أو استراحة وتبغى تصور واضح؟</strong>
@@ -908,6 +924,11 @@
               <span>مقاطع الفيديو</span>
               <em class="portfolio-tab-badge" id="videoTotalBadge">0</em>
             </button>
+            <button class="portfolio-tab portfolio-fav-tab" id="favoritesTabBtn" type="button" aria-label="فتح قائمة المفضلة">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span>مفضلتك</span>
+              <em class="portfolio-tab-badge is-fav" id="favCountBadge">0</em>
+            </button>
           </div>
 
           <div class="portfolio-panel is-active" id="gallery" role="tabpanel" aria-labelledby="tabPhotosBtn">
@@ -923,8 +944,16 @@
           </div>
 
           <div class="portfolio-panel" id="videos" role="tabpanel" aria-labelledby="tabVideosBtn" hidden>
+            <div class="video-filters" id="videoFilters" role="tablist" aria-label="تصنيف مقاطع الفيديو">
+              <button class="video-filter-chip is-active" type="button" data-video-filter="all">الكل</button>
+              <button class="video-filter-chip" type="button" data-video-filter="majlis">مجالس زجاجية</button>
+              <button class="video-filter-chip" type="button" data-video-filter="pergola">برجولات وجلسات</button>
+              <button class="video-filter-chip" type="button" data-video-filter="waterfall">شلالات ونوافير</button>
+              <button class="video-filter-chip" type="button" data-video-filter="plants">زراعة وإضاءة</button>
+              <button class="video-filter-chip" type="button" data-video-filter="tiles">بلاط وبورسلين</button>
+            </div>
             <div class="video-grid portfolio-video-grid" id="videoGrid"></div>
-            <p class="mobile-swipe-hint" aria-hidden="true">اسحب يميناً أو يساراً لتصفّح باقي المقاطع</p>
+            <p class="mobile-swipe-hint" aria-hidden="true">اضغط على أي فيديو لمشاهدته بملء الشاشة والسحب بين المقاطع ↑↓</p>
             <div class="portfolio-more-wrap" id="videoMoreWrap" hidden>
               <button class="btn btn-outline-green" id="toggleAllVideosBtn" type="button">عرض جميع المقاطع</button>
             </div>
@@ -1230,10 +1259,18 @@
         <div class="lightbox-bottom">
           <div class="lightbox-info-row">
             <h2 id="lightboxTitle"></h2>
-            <a class="btn btn-gold btn-small lightbox-order-btn" id="lightboxOrderBtn" href="#" target="_blank" rel="noreferrer">
-              <svg viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M16 3.5A12.4 12.4 0 0 0 5.3 22.2L4 28l5.9-1.5A12.4 12.4 0 1 0 16 3.5Zm0 22.3c-2 0-3.8-.6-5.4-1.6l-.4-.2-3.4.9.9-3.3-.3-.4A9.9 9.9 0 1 1 16 25.8Zm5.5-7.4c-.3-.2-1.8-.9-2-.9s-.5-.2-.7.2-.8.9-.9 1.1-.3.2-.6.1a8.1 8.1 0 0 1-4-3.5c-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.6l-.9-2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.1 1.1-1.1 2.6 1.1 3 1.3 3.2c.2.2 2.2 3.4 5.4 4.7 2 .9 2.8.9 3.8.7.6-.1 1.8-.7 2-1.4s.3-1.3.2-1.4c-.1-.2-.3-.3-.6-.5Z"/></svg>
-              <span>اطلب نفس التصميم</span>
-            </a>
+            <div class="lightbox-quick-actions">
+              <button class="lb-icon-action" id="lightboxFavBtn" type="button" aria-label="إضافة للمفضلة" aria-pressed="false" title="حفظ في المفضلة">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+              <button class="lb-icon-action" id="lightboxShareBtn" type="button" aria-label="مشاركة الصورة" title="مشاركة">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              </button>
+              <a class="btn btn-gold btn-small lightbox-order-btn" id="lightboxOrderBtn" href="#" target="_blank" rel="noreferrer">
+                <svg viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M16 3.5A12.4 12.4 0 0 0 5.3 22.2L4 28l5.9-1.5A12.4 12.4 0 1 0 16 3.5Zm0 22.3c-2 0-3.8-.6-5.4-1.6l-.4-.2-3.4.9.9-3.3-.3-.4A9.9 9.9 0 1 1 16 25.8Zm5.5-7.4c-.3-.2-1.8-.9-2-.9s-.5-.2-.7.2-.8.9-.9 1.1-.3.2-.6.1a8.1 8.1 0 0 1-4-3.5c-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.6l-.9-2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.1 1.1-1.1 2.6 1.1 3 1.3 3.2c.2.2 2.2 3.4 5.4 4.7 2 .9 2.8.9 3.8.7.6-.1 1.8-.7 2-1.4s.3-1.3.2-1.4c-.1-.2-.3-.3-.6-.5Z"/></svg>
+                <span>اطلب نفس التصميم</span>
+              </a>
+            </div>
           </div>
           <div class="lightbox-filmstrip" id="lightboxFilmstrip" aria-label="معاينة مصغّرات الألبوم"></div>
         </div>
@@ -1783,6 +1820,7 @@
               <svg viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M16 3.5A12.4 12.4 0 0 0 5.3 22.2L4 28l5.9-1.5A12.4 12.4 0 1 0 16 3.5Zm0 22.3c-2 0-3.8-.6-5.4-1.6l-.4-.2-3.4.9.9-3.3-.3-.4A9.9 9.9 0 1 1 16 25.8Zm5.5-7.4c-.3-.2-1.8-.9-2-.9s-.5-.2-.7.2-.8.9-.9 1.1-.3.2-.6.1a8.1 8.1 0 0 1-4-3.5c-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.6l-.9-2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.1 1.1-1.1 2.6 1.1 3 1.3 3.2c.2.2 2.2 3.4 5.4 4.7 2 .9 2.8.9 3.8.7.6-.1 1.8-.7 2-1.4s.3-1.3.2-1.4c-.1-.2-.3-.3-.6-.5Z"/></svg>
               <span>اطلب تنفيذ هذه الخدمة</span>
             </a>
+            <button class="btn btn-muted btn-small" id="articleShareBtn" type="button">مشاركة المقال</button>
             <button class="btn btn-muted btn-small" id="closeArticleBottomBtn" type="button">إغلاق المقال</button>
           </div>
         </div>
@@ -1804,10 +1842,107 @@
       </div>
     </div>
 
+    <!-- مشغل ريلز بملء الشاشة بأسلوب تيك توك (أندرويد + آيفون) -->
+    <div class="reel-viewer-modal" id="reelViewerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="مشغل ريلز فنون">
+      <div class="reel-viewer-shell" id="reelViewerShell">
+        <div class="reel-topbar">
+          <button class="reel-icon-btn" id="closeReelViewerBtn" type="button" aria-label="إغلاق">×</button>
+          <span class="reel-counter" id="reelCounter" dir="ltr">1 / 25</span>
+          <span class="reel-brand-chip">ريلز فنون</span>
+        </div>
+
+        <div class="reel-stage" id="reelStage">
+          <video id="reelPlayer" playsinline loop preload="auto"></video>
+          <iframe id="reelIframe" src="" title="فيديو يوتيوب" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen hidden></iframe>
+          <button class="reel-tap-toggle" id="reelTapToggle" type="button" aria-label="تشغيل أو إيقاف"></button>
+          <div class="reel-pause-indicator" id="reelPauseIndicator" aria-hidden="true">▶</div>
+          <div class="reel-swipe-hint" id="reelSwipeHint" aria-hidden="true">اسحب للأعلى أو للأسفل للتقليب</div>
+
+          <div class="reel-side-rail">
+            <button class="reel-rail-btn" id="reelFavBtn" type="button" aria-label="حفظ في المفضلة" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span>حفظ</span>
+            </button>
+            <button class="reel-rail-btn" id="reelMuteBtn" type="button" aria-label="كتم أو تشغيل الصوت">
+              <svg class="icon-sound-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <svg class="icon-sound-off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              <span id="reelMuteLabel">صوت</span>
+            </button>
+            <button class="reel-rail-btn" id="reelShareBtn" type="button" aria-label="مشاركة الفيديو">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              <span>مشاركة</span>
+            </button>
+          </div>
+
+          <div class="reel-desktop-nav" aria-hidden="false">
+            <button class="reel-nav-arrow" id="reelPrevBtn" type="button" aria-label="المقطع السابق">▲</button>
+            <button class="reel-nav-arrow" id="reelNextBtn" type="button" aria-label="المقطع التالي">▼</button>
+          </div>
+
+          <div class="reel-bottom-overlay">
+            <div class="reel-caption-box">
+              <span class="reel-new-tag" id="reelNewTag" hidden>جديد</span>
+              <h3 id="reelTitle">عنوان المشروع</h3>
+            </div>
+            <a class="btn btn-gold btn-small reel-wa-btn" id="reelWaBtn" href="https://wa.me/966541501032" target="_blank" rel="noopener noreferrer">اطلب نفس التصميم</a>
+            <div class="reel-progress-track"><span id="reelProgressFill"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة المفضلة (بدون تسجيل دخول + إرسال كل الاختيارات واتساب) -->
+    <div class="favorites-modal" id="favoritesModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="favoritesModalTitle">
+      <div class="favorites-backdrop" id="closeFavoritesBackdrop"></div>
+      <div class="favorites-sheet">
+        <div class="favorites-head">
+          <div>
+            <h2 id="favoritesModalTitle">مفضلتك المحفوظة</h2>
+            <small id="favoritesSubText">اختياراتك محفوظة على جهازك ويمكنك إرسالها مرة واحدة عبر واتساب.</small>
+          </div>
+          <button class="round-close" id="closeFavoritesBtn" type="button" aria-label="إغلاق">×</button>
+        </div>
+        <div class="favorites-list" id="favoritesList"></div>
+        <div class="favorites-footer" id="favoritesFooter">
+          <a class="btn btn-primary" id="favoritesSendWaBtn" href="https://wa.me/966541501032" target="_blank" rel="noopener noreferrer">أرسل اختياراتي عبر واتساب</a>
+          <button class="btn btn-muted btn-small" id="favoritesClearBtn" type="button">مسح الكل</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- دليل تثبيت الموقع كتطبيق على الآيفون (خطوتين) -->
+    <div class="ios-install-modal" id="iosInstallModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+      <div class="ios-install-backdrop" id="closeIosInstallBackdrop"></div>
+      <div class="ios-install-card">
+        <button class="round-close" id="closeIosInstallBtn" type="button" aria-label="إغلاق">×</button>
+        <div class="ios-install-icon" aria-hidden="true">
+          <svg viewBox="0 0 96 96" width="44" height="44">
+            <rect width="96" height="96" rx="22" fill="#0b4a33"/>
+            <path fill="#2fbf7c" d="M48 15c16 9 27 21 29 38-10.5-4.4-21-4.4-30.5 1-8 4.4-16 13-27.5 17C17 45.5 28 24.5 48 15Z"/>
+            <circle cx="38" cy="42" r="8.6" fill="#e4b62f"/>
+          </svg>
+        </div>
+        <h2 id="iosInstallTitle">ثبّت «فنون للحدائق» على شاشة الآيفون</h2>
+        <p>تصفّح أعمالنا ومفضلتك بسرعة التطبيق في خطوتين:</p>
+        <ol class="ios-install-steps">
+          <li><strong>1</strong> اضغط زر <b>مشاركة</b> أسفل متصفح Safari <span class="ios-step-badge" aria-hidden="true">↑</span></li>
+          <li><strong>2</strong> اختر <b>إضافة إلى الشاشة الرئيسية</b> <span class="ios-step-badge" aria-hidden="true">＋</span></li>
+        </ol>
+        <button class="btn btn-primary btn-small" id="closeIosInstallOkBtn" type="button">فهمت</button>
+      </div>
+    </div>
+
+    <!-- زر المفضلة العائم (يظهر فقط عند حفظ تصميم واحد أو أكثر) -->
+    <button class="floating-fav-btn" id="floatingFavBtn" type="button" hidden aria-label="فتح مفضلتك">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>مفضلتك</span>
+      <b id="floatingFavCount">0</b>
+    </button>
+
     <!-- Supabase Client (pinned version) + Project Config -->
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
     <script defer src="supabase-config.js"></script>
 
-    <script defer src="app.min.js?v=20261230-28"></script>
+    <script defer src="app.min.js?v=20261231-29"></script>
   </body>
 </html>
