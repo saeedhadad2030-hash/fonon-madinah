@@ -4737,6 +4737,228 @@ function initTimeGreetingEngine() {
   }
 }
 
+function initAmbientWaterfallAudio() {
+  const btn = $("#ambientAudioBtn");
+  const label = $("#ambientAudioLabel");
+  if (!btn) return;
+
+  let ctx = null;
+  let masterGain = null;
+  let playing = false;
+
+  function buildWaterfallGraph() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    ctx = new AudioCtx();
+
+    // 2.5s soft brown/pink noise buffer — sounds like natural gentle waterfall flow
+    const bufferSize = Math.floor(ctx.sampleRate * 2.5);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      lastOut = (lastOut + 0.045 * white) / 1.045;
+      data[i] = lastOut * 2.4;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.frequency.value = 1150;
+    lowpass.Q.value = 0.6;
+
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = "highpass";
+    highpass.frequency.value = 160;
+
+    // Slow gentle swell LFO mimicking flowing cascade
+    const lfo = ctx.createOscillator();
+    lfo.type = "sine";
+    lfo.frequency.value = 0.14;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 260;
+    lfo.connect(lfoGain);
+    lfoGain.connect(lowpass.frequency);
+
+    masterGain = ctx.createGain();
+    masterGain.gain.value = 0.0001;
+
+    noise.connect(highpass);
+    highpass.connect(lowpass);
+    lowpass.connect(masterGain);
+    masterGain.connect(ctx.destination);
+
+    noise.start();
+    lfo.start();
+    return ctx;
+  }
+
+  btn.addEventListener("click", async () => {
+    try {
+      if (!ctx) buildWaterfallGraph();
+      if (!ctx || !masterGain) {
+        showToast("المتصفح لا يدعم تشغيل الصوت الهادئ.", "info");
+        return;
+      }
+      if (ctx.state === "suspended") await ctx.resume();
+      const now = ctx.currentTime;
+      playing = !playing;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+      masterGain.gain.linearRampToValueAtTime(playing ? 0.18 : 0.0001, now + 0.6);
+
+      btn.classList.toggle("is-playing", playing);
+      btn.setAttribute("aria-pressed", playing ? "true" : "false");
+      if (label) label.textContent = playing ? "إيقاف الصوت" : "صوت الشلال";
+    } catch {
+      showToast("تعذّر تشغيل الصوت في هذا المتصفح.", "info");
+    }
+  });
+}
+
+function initMoodboardEngine() {
+  const board = $("#moodboardArtboard");
+  const nameInput = $("#mbClientName");
+  const titleEl = $("#mbPreviewTitle");
+  const floorText = $("#mbFloorText");
+  const lightText = $("#mbLightText");
+  const waterText = $("#mbWaterText");
+  const dotFloor = $("#mbDotFloor");
+  const dotLight = $("#mbDotLight");
+  const dotWater = $("#mbDotWater");
+  const waBtn = $("#mbWhatsappBtn");
+  const dlBtn = $("#mbDownloadBtn");
+  if (!board) return;
+
+  const state = {
+    name: "",
+    floor: "بورسلين مطفي",
+    floorColor: "#d8d1c5",
+    floorAccent: "#a69b8a",
+    light: "دافئة 3000K",
+    lightColor: "#f5c65d",
+    water: "شلال جداري",
+    waterColor: "#2c7f8c",
+  };
+
+  const sync = () => {
+    board.style.setProperty("--mb-floor", state.floorColor);
+    board.style.setProperty("--mb-floor-2", state.floorAccent);
+    board.style.setProperty("--mb-light", state.lightColor);
+    board.style.setProperty("--mb-water", state.waterColor);
+    if (titleEl) titleEl.textContent = state.name ? `لوحة ذوق ${state.name}` : "لوحة ذوق حديقتك";
+    if (floorText) floorText.textContent = state.floor;
+    if (lightText) lightText.textContent = state.light;
+    if (waterText) waterText.textContent = state.water;
+    if (dotFloor) dotFloor.style.background = state.floorColor;
+    if (dotLight) dotLight.style.background = state.lightColor;
+    if (dotWater) dotWater.style.background = state.waterColor;
+    if (waBtn) {
+      const greeting = state.name ? `أنا ${state.name}، ` : "";
+      const msg = `السلام عليكم فنون لتنسيق الحدائق، ${greeting}جهّزت لوحة ذوق حديقتي:\n• الأرضية: ${state.floor}\n• الإضاءة: ${state.light}\n• العنصر المائي: ${state.water}\nأود الاستشارة وحجز معاينة مجانية.`;
+      waBtn.href = whatsappHref(siteData.whatsapp || siteData.phone, msg);
+    }
+  };
+
+  nameInput?.addEventListener("input", () => {
+    state.name = nameInput.value.trim();
+    sync();
+  });
+
+  $$("[data-mb-group]").forEach((group) => {
+    const key = group.dataset.mbGroup;
+    group.addEventListener("click", (e) => {
+      const chip = e.target.closest(".mb-chip");
+      if (!chip) return;
+      group.querySelectorAll(".mb-chip").forEach((c) => c.classList.toggle("is-active", c === chip));
+      if (key === "floor") {
+        state.floor = chip.dataset.mbVal;
+        state.floorColor = chip.dataset.mbColor;
+        state.floorAccent = chip.dataset.mbAccent || chip.dataset.mbColor;
+      } else if (key === "light") {
+        state.light = chip.dataset.mbVal;
+        state.lightColor = chip.dataset.mbColor;
+      } else if (key === "water") {
+        state.water = chip.dataset.mbVal;
+        state.waterColor = chip.dataset.mbColor;
+      }
+      sync();
+    });
+  });
+
+  dlBtn?.addEventListener("click", () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 680;
+    const c = canvas.getContext("2d");
+    if (!c) return;
+
+    const bg = c.createLinearGradient(0, 0, 1080, 680);
+    bg.addColorStop(0, "#0b462c");
+    bg.addColorStop(1, "#062015");
+    c.fillStyle = bg;
+    c.fillRect(0, 0, 1080, 680);
+
+    const glow = c.createRadialGradient(220, 120, 20, 220, 120, 420);
+    glow.addColorStop(0, state.lightColor + "66");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = glow;
+    c.fillRect(0, 0, 1080, 680);
+
+    c.strokeStyle = "rgba(229,185,58,0.65)";
+    c.lineWidth = 4;
+    c.strokeRect(32, 32, 1016, 616);
+
+    c.direction = "rtl";
+    c.textAlign = "right";
+    c.fillStyle = "#f5da7d";
+    c.font = "700 28px Cairo, Arial, sans-serif";
+    c.fillText("فنون لتنسيق الحدائق • المدينة المنورة", 996, 105);
+
+    c.fillStyle = "#ffffff";
+    c.font = "700 50px Cairo, Arial, sans-serif";
+    c.fillText(state.name ? `لوحة ذوق ${state.name}` : "لوحة ذوق حديقتك", 996, 185);
+
+    const tiles = [
+      { label: "الأرضية", val: state.floor, color: state.floorColor, x: 706 },
+      { label: "الإضاءة", val: state.light, color: state.lightColor, x: 386 },
+      { label: "العنصر المائي", val: state.water, color: state.waterColor, x: 66 },
+    ];
+    tiles.forEach((t) => {
+      c.fillStyle = t.color;
+      c.fillRect(t.x, 240, 290, 220);
+      c.fillStyle = "rgba(6,28,18,0.72)";
+      c.fillRect(t.x, 378, 290, 82);
+      c.fillStyle = "#f5da7d";
+      c.font = "600 22px Cairo, Arial, sans-serif";
+      c.fillText(t.label, t.x + 266, 412);
+      c.fillStyle = "#ffffff";
+      c.font = "700 26px Cairo, Arial, sans-serif";
+      c.fillText(t.val, t.x + 266, 446);
+    });
+
+    c.fillStyle = "rgba(255,255,255,0.85)";
+    c.font = "600 24px Cairo, Arial, sans-serif";
+    c.fillText("fononmadinah.com  •  0541501032", 996, 590);
+
+    try {
+      const a = document.createElement("a");
+      a.download = "fonon-moodboard.png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      showToast("تم حفظ لوحة ذوقك بنجاح", "success");
+    } catch {
+      showToast("اضغط على أرسلها للواتساب لحفظ اختياراتك.", "info");
+    }
+  });
+
+  sync();
+}
+
 function initInteractiveEnginesOnce() {
   if (enginesInitialized) return;
   enginesInitialized = true;
@@ -4745,6 +4967,8 @@ function initInteractiveEnginesOnce() {
   initScrollSpyEngine();
   initTimeGreetingEngine();
   initStoriesPlayerEngine();
+  initAmbientWaterfallAudio();
+  initMoodboardEngine();
   initGoldenDustEngine();
   initSpotlightEngine();
   initAlbumTiltAndGlareEngine();

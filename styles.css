@@ -15105,3 +15105,370 @@ html.lb-open-lock .corner-offer-btn {
     height: 15px !important;
   }
 }
+
+/* ==========================================================================
+   AMBIENT WATERFALL SOUND PILL & VISUAL MOODBOARD BUILDER (2026-12-30 v28)
+   100% zero-weight Web Audio API + HTML5 Canvas PNG export + iOS-safe CSS
+   ========================================================================== */
+
+/* 1. Ambient Waterfall Sound Floating Pill */
+.ambient-audio-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 880;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 185, 58, 0.42);
+  background: #0a2b1d;
+  color: #f3f9f5;
+  font-family: var(--fx-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+}
+
+.ambient-audio-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--fx-gold);
+}
+
+.ambient-audio-btn.is-playing {
+  background: linear-gradient(135deg, #167a4c, #0c472c);
+  border-color: var(--fx-gold);
+  color: var(--fx-gold-soft);
+}
+
+.audio-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 14px;
+}
+
+.audio-eq i {
+  display: block;
+  width: 3px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--fx-gold);
+  transition: height 0.2s ease;
+}
+
+.audio-eq i:nth-child(2) { height: 10px; }
+.audio-eq i:nth-child(3) { height: 7px; }
+
+.ambient-audio-btn.is-playing .audio-eq i {
+  animation: fxEqWave 0.9s ease-in-out infinite;
+}
+.ambient-audio-btn.is-playing .audio-eq i:nth-child(2) { animation-delay: 0.18s; }
+.ambient-audio-btn.is-playing .audio-eq i:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes fxEqWave {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+
+/* Hide sound pill cleanly when fullscreen Story/Lightbox is open */
+html.lb-open-lock .ambient-audio-btn {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 760px) {
+  .ambient-audio-btn {
+    left: 12px;
+    bottom: 66px;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    justify-content: center;
+  }
+  .audio-btn-label {
+    display: none;
+  }
+}
+
+/* 2. Visual Moodboard Builder Section */
+.moodboard-section {
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  background: #ffffff !important;
+  padding-block: 76px !important;
+}
+
+.moodboard-layout {
+  max-width: 1080px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.moodboard-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px 24px;
+  border-radius: 26px;
+  background: var(--fx-paper);
+  border: 1px solid var(--fx-line);
+}
+
+.mb-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mb-group label,
+.mb-label {
+  font-family: var(--fx-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--fx-emerald);
+}
+
+.mb-group input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(15, 79, 50, 0.16);
+  background: #ffffff;
+  color: var(--fx-ink);
+  font-family: var(--body, "Cairo", sans-serif);
+  font-size: 0.94rem;
+}
+
+.mb-group input:focus {
+  outline: none;
+  border-color: var(--fx-emerald-mid);
+}
+
+.mb-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(15, 79, 50, 0.14);
+  background: #ffffff;
+  color: var(--fx-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: right;
+  transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.mb-chip i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.mb-chip.is-active {
+  background: var(--fx-emerald);
+  border-color: var(--fx-emerald);
+  color: #ffffff;
+}
+
+.mb-chip:active {
+  transform: scale(0.96);
+}
+
+/* Live Moodboard Artboard Preview */
+.moodboard-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.moodboard-artboard {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 24px 22px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #0d4a2f 0%, #072317 100%);
+  border: 2px solid rgba(229, 185, 58, 0.45);
+  color: #ffffff;
+  box-shadow: 0 24px 54px rgba(7, 39, 25, 0.22);
+}
+
+.mb-art-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 20% 15%, var(--mb-light) 0%, transparent 52%);
+  opacity: 0.24;
+  pointer-events: none;
+  transition: background 0.35s ease;
+}
+
+.mb-art-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fx-gold-soft);
+  margin-bottom: 10px;
+}
+
+.mb-art-title {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 18px;
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  color: #ffffff;
+}
+
+.mb-art-tiles {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.mb-tile {
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 -70px 44px -26px rgba(5, 22, 14, 0.86);
+  transition: background 0.35s ease;
+}
+
+.mb-tile-floor {
+  background: linear-gradient(155deg, var(--mb-floor), var(--mb-floor-2));
+}
+
+.mb-tile-light {
+  background: linear-gradient(155deg, var(--mb-light), #6c5a27);
+}
+
+.mb-tile-water {
+  background: linear-gradient(155deg, var(--mb-water), #0b2c36);
+}
+
+.mb-tile small {
+  font-size: 0.7rem;
+  color: var(--fx-gold-soft);
+  font-weight: 700;
+}
+
+.mb-tile strong {
+  font-family: var(--fx-display);
+  font-size: 0.82rem;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.mb-art-palette {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mb-art-palette span {
+  width: 28px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  transition: background 0.35s ease;
+}
+
+.moodboard-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Night Mode Parity */
+body.night-mode .moodboard-section {
+  background: #0c1813 !important;
+}
+
+body.night-mode .moodboard-controls {
+  background: #12231c;
+  border-color: rgba(229, 185, 58, 0.2);
+}
+
+body.night-mode .mb-group label,
+body.night-mode .mb-label {
+  color: var(--fx-gold-soft);
+}
+
+body.night-mode .mb-group input,
+body.night-mode .mb-chip:not(.is-active) {
+  background: #0d1a14;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e6f4ea;
+}
+
+/* Responsive Mobile Tuning */
+@media (max-width: 860px) {
+  .moodboard-section {
+    padding-block: 50px !important;
+  }
+  .moodboard-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .moodboard-preview-wrap {
+    order: -1;
+  }
+  .moodboard-controls {
+    padding: 18px 14px;
+    gap: 14px;
+  }
+  .mb-tile {
+    aspect-ratio: 1 / 1;
+    padding: 10px 8px;
+  }
+  .mb-tile strong {
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .moodboard-artboard {
+    padding: 18px 14px 16px;
+  }
+  .mb-chip {
+    font-size: 0.76rem;
+    padding: 8px 9px;
+  }
+  .mb-chip i {
+    width: 18px;
+    height: 18px;
+  }
+}
